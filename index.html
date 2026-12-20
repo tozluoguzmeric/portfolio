@@ -36,7 +36,7 @@
   </div>
 
   <div id="loader" class="fixed inset-0 z-[300] bg-white flex flex-col items-center justify-center gap-2.5">
-    <div id="loader-title" class="text-[13px] tracking-[0.22em] uppercase font-semibold text-[#262629] will-change-transform">OĞUZ MERİÇ TOZLU · STATIC PORTFOLIO</div>
+    <div id="loader-title" class="text-[13px] tracking-[0.22em] uppercase font-semibold text-[#262629] will-change-transform">OĞUZ MERİÇ TOZLU · PORTFOLIO</div>
     <div id="loader-text" class="text-[10px] tracking-[0.12em] text-[#66666b]">00 / 47 — 0%</div>
   </div>
 
@@ -284,7 +284,7 @@
       const img = document.createElement("img");
       img.className = "block w-full h-full object-contain bg-[#090909] select-none";
       img.alt = `Çalışma ${idxLabel}`;
-      img.loading = "eager";
+      img.loading = "lazy";
       img.decoding = "async";
       img.draggable = false;
 
@@ -314,10 +314,13 @@
 
       img.addEventListener("load", () => {
         if (img.naturalWidth && img.naturalHeight) applyCardDimensions(cardObj, img.naturalWidth / img.naturalHeight);
+        onCardImageSettled();
       });
+      img.addEventListener("error", onCardImageSettled, { once: true });
 
       applyCardDimensions(cardObj, 0.76);
       el.appendChild(img);
+      img.src = PREVIEW_IMAGES[i];
       stage.appendChild(el);
       cards.push(cardObj);
     }
@@ -336,43 +339,26 @@
     const loaderText = document.getElementById("loader-text");
     const progress = { p: 0 };
     let loadedCount = 0;
+    let loaderFinished = false;
 
     function paintLoader() {
       loaderText.textContent = `${String(loadedCount).padStart(2, "0")} / ${TOTAL_CARDS} — ${Math.round(progress.p * 100)}%`;
     }
 
-    function preloadImage(src, i) {
-      return new Promise((resolve) => {
-        const im = new Image();
-        im.decoding = "async";
-        const done = () => {
-          loadedCount++;
-          gsap.to(progress, { p: loadedCount / TOTAL_CARDS, duration: 0.35, ease: "power2.out", overwrite: "auto", onUpdate: paintLoader });
-          resolve();
-        };
-        im.onload = () => {
-          if (im.naturalWidth && im.naturalHeight) applyCardDimensions(cards[i], im.naturalWidth / im.naturalHeight);
-          (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(done);
-        };
-        im.onerror = () => {
-          cards[i].img.src = FULL_IMAGES[i];
-          done();
-        };
-        im.src = src;
-        cards[i].img.src = src;
-      });
+    function finishLoader() {
+      if (loaderFinished) return;
+      loaderFinished = true;
+      gsap.to([loaderTitle, loaderText], { scale: 2.6, filter: "blur(16px)", opacity: 0, duration: 0.65, ease: "power3.in" });
+      gsap.to(loaderEl, { opacity: 0, duration: 0.25, delay: 0.4, ease: "power2.out", onStart: startIntro, onComplete: () => loaderEl.remove() });
     }
 
-    Promise.all(PREVIEW_IMAGES.map(preloadImage)).then(() => {
-      gsap.to(progress, {
-        p: 1, duration: 0.25, ease: "power2.out", overwrite: "auto", onUpdate: paintLoader,
-        onComplete: () => {
-          const tl = gsap.timeline({ onComplete: () => loaderEl.remove() });
-          tl.to([loaderTitle, loaderText], { scale: 2.6, filter: "blur(16px)", opacity: 0, duration: 0.65, ease: "power3.in" })
-            .to(loaderEl, { opacity: 0, duration: 0.25, ease: "power2.out", onStart: startIntro }, "-=0.25");
-        }
-      });
-    });
+    function onCardImageSettled() {
+      loadedCount++;
+      gsap.to(progress, { p: loadedCount / TOTAL_CARDS, duration: 0.35, ease: "power2.out", overwrite: "auto", onUpdate: paintLoader });
+      if (loadedCount >= 6) finishLoader();
+    }
+
+    setTimeout(finishLoader, 1500);
 
     stage.addEventListener("click", () => { if (hoverIdx >= 0 && currentLightboxIndex < 0) openLightbox(hoverIdx); });
 
