@@ -65,10 +65,10 @@
     const lightboxPrev = document.getElementById("lightbox-prev");
     const lightboxNext = document.getElementById("lightbox-next");
 
-    const FULL_DIR = "preview";
+    const FULL_DIR = "images";
     const PREVIEW_DIR = "preview";
     const nameOf = (i) => `${String(i + 1).padStart(2, "0")}.jpg`;
-    const FULL_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${FULL_DIR}/${nameOf(i)}`);
+    const FULL_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${FULL_DIR}/${String(i + 1).padStart(2, "0")}.webp`);
     const PREVIEW_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${PREVIEW_DIR}/${nameOf(i)}`);
 
     const cards = [];
