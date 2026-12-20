@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="tr" class="overflow-hidden overscroll-none">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>oğuz meriç tozlu — 47-Node Archive</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.css" />
+</head>
+<body class="w-full overscroll-none select-none bg-white text-[#111] font-mono">
+  <div id="scroll-spacer" class="w-full pointer-events-none"></div>
+  <canvas id="network-canvas" class="fixed inset-0 w-full h-dvh z-0 pointer-events-none"></canvas>
+
+  <header class="fixed top-[14px] max-[680px]:top-[10px] inset-x-6 max-[680px]:inset-x-4 z-[90] flex justify-between items-baseline pb-2 border-b border-[rgba(58,58,64,0.22)] bg-white/90 backdrop-blur-[2px] pointer-events-none">
+    <h1 class="text-[11px] max-[680px]:text-[10px] tracking-[0.18em] max-[680px]:tracking-[0.12em] uppercase font-semibold text-[#262629]">oğuz meriç tozlu</h1>
+    <span class="text-[11px] max-[680px]:text-[10px] tracking-[0.12em] uppercase font-semibold text-[#262629]">TOZLUOGUZMERIC@GMAIL.COM</span>
+  </header>
+
+  <main id="stage" class="fixed inset-0 w-full h-dvh z-[1] overflow-hidden touch-none"></main>
+
+  <div id="lightbox" aria-hidden="true"
+       class="fixed inset-0 z-[200] flex items-center justify-center px-[84px] py-8 max-[680px]:px-4 max-[680px]:py-5 bg-[rgba(15,15,18,0.78)] backdrop-blur-[6px] opacity-0 invisible touch-none">
+    <button id="lightbox-prev" type="button" aria-label="Önceki çalışma"
+            class="fixed top-1/2 -translate-y-1/2 left-[22px] z-[220] w-12 h-16 flex items-center justify-center bg-[rgba(17,17,20,0.72)] text-[#e4e4e7] border border-white/20 text-lg cursor-pointer backdrop-blur-[4px] hover:bg-white hover:text-[#090909] hover:border-white max-[680px]:top-auto max-[680px]:bottom-[18px] max-[680px]:translate-y-0 max-[680px]:w-11 max-[680px]:h-11 max-[680px]:left-[18px]">←</button>
+    <div class="lightbox-panel relative max-w-[min(84vw,1120px)] max-h-[86vh] max-[680px]:max-w-[94vw] max-[680px]:max-h-[74dvh] bg-[#090909] border border-white/20 shadow-[0_30px_90px_rgba(0,0,0,0.55)] flex flex-col overflow-hidden" role="dialog" aria-modal="true">
+      <div class="flex items-center justify-between gap-4 px-3.5 py-2.5 bg-[#111114] text-[#e4e4e7] text-[11px] tracking-[0.14em] border-b border-white/10 shrink-0">
+        <span id="lightbox-title">WORK // 01 / 47</span>
+        <button id="lightbox-close" type="button" class="bg-transparent text-[#e4e4e7] border border-white/20 px-2.5 py-1 text-[11px] cursor-pointer hover:bg-white hover:text-[#090909]">×</button>
+      </div>
+      <div class="flex items-center justify-center p-[18px] max-[680px]:p-2 bg-[#090909] overflow-hidden">
+        <img id="lightbox-img" src="" alt="" decoding="async" class="block max-w-full max-h-[calc(86vh-86px)] max-[680px]:max-h-[calc(74dvh-86px)] object-contain will-change-opacity" />
+      </div>
+    </div>
+    <button id="lightbox-next" type="button" aria-label="Sonraki çalışma"
+            class="fixed top-1/2 -translate-y-1/2 right-[22px] z-[220] w-12 h-16 flex items-center justify-center bg-[rgba(17,17,20,0.72)] text-[#e4e4e7] border border-white/20 text-lg cursor-pointer backdrop-blur-[4px] hover:bg-white hover:text-[#090909] hover:border-white max-[680px]:top-auto max-[680px]:bottom-[18px] max-[680px]:translate-y-0 max-[680px]:w-11 max-[680px]:h-11 max-[680px]:right-[18px]">→</button>
+  </div>
+
+  <div id="loader" class="fixed inset-0 z-[300] bg-white flex flex-col items-center justify-center gap-2.5">
+    <div id="loader-title" class="text-[13px] tracking-[0.22em] uppercase font-semibold text-[#262629] will-change-transform">oğuz meriç tozlu</div>
+    <div id="loader-text" class="text-[10px] tracking-[0.12em] text-[#66666b]">00 / 47 — 0%</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
+  <script>
+    const TOTAL_CARDS = 47;
+    const BASE_AREA = 52 * 68;
+    const MIN_SIDE = 34;
+    const MAX_SIDE = 88;
+    const IDLE_SCALE = 1.38;
+    const HOVER_SCALE = 2.5;
+    const FAR_SCALE = 0.8;
+    const PROX_RADIUS = 170;
+    const PARALLAX = 26;
+
+    const stage = document.getElementById("stage");
+    const canvas = document.getElementById("network-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxPanel = lightbox.querySelector(".lightbox-panel");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxTitle = document.getElementById("lightbox-title");
+    const lightboxClose = document.getElementById("lightbox-close");
+    const lightboxPrev = document.getElementById("lightbox-prev");
+    const lightboxNext = document.getElementById("lightbox-next");
+
+    const FULL_DIR = "preview";
+    const PREVIEW_DIR = "preview";
+    const nameOf = (i) => `${String(i + 1).padStart(2, "0")}.jpg`;
+    const FULL_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${FULL_DIR}/${nameOf(i)}`);
+    const PREVIEW_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${PREVIEW_DIR}/${nameOf(i)}`);
+
+    const cards = [];
+    const dateCache = new Map();
+    const fullImageCache = new Map();
+    let currentLightboxIndex = -1;
+    let lightboxToken = 0;
+
+    function parseExifDate(buffer) {
+      const v = new DataView(buffer);
+      if (v.byteLength < 12 || v.getUint16(0) !== 0xffd8) return null;
+      let offset = 2;
+      while (offset + 4 < v.byteLength) {
+        const marker = v.getUint16(offset);
+        const size = v.getUint16(offset + 2);
+        if (marker === 0xffe1 && offset + 10 < v.byteLength) {
+          const header = String.fromCharCode(v.getUint8(offset + 4), v.getUint8(offset + 5), v.getUint8(offset + 6), v.getUint8(offset + 7));
+          if (header === "Exif") {
+            const tiff = offset + 10;
+            const little = v.getUint16(tiff) === 0x4949;
+            const read16 = (p) => v.getUint16(p, little);
+            const read32 = (p) => v.getUint32(p, little);
+            const ifd0 = tiff + read32(tiff + 4);
+            const readAscii = (ptr, len) => {
+              let out = "";
+              for (let k = 0; k < len - 1 && ptr + k < v.byteLength; k++) {
+                const ch = v.getUint8(ptr + k);
+                if (ch) out += String.fromCharCode(ch);
+              }
+              return out.trim();
+            };
+            const scanDir = (dirPtr, exifPtrOut) => {
+              if (dirPtr + 2 > v.byteLength) return null;
+              const entries = read16(dirPtr);
+              for (let e = 0; e < entries; e++) {
+                const p = dirPtr + 2 + e * 12;
+                if (p + 12 > v.byteLength) break;
+                const tag = read16(p);
+                const count = read32(p + 4);
+                const valOffset = count > 4 ? tiff + read32(p + 8) : p + 8;
+                if (tag === 0x8769 && exifPtrOut) exifPtrOut.val = tiff + read32(p + 8);
+                if (tag === 0x9003 || tag === 0x0132) {
+                  const m = readAscii(valOffset, count).match(/(\d{4}):(\d{2}):(\d{2})/);
+                  if (m) return `${m[1]}.${m[2]}.${m[3]}`;
+                }
+              }
+              return null;
+            };
+            const exifSub = { val: 0 };
+            const d0 = scanDir(ifd0, exifSub);
+            const d1 = exifSub.val ? scanDir(exifSub.val, null) : null;
+            if (d1 || d0) return d1 || d0;
+          }
+        }
+        if ((marker & 0xff00) !== 0xff00 || size < 2) break;
+        offset += 2 + size;
+      }
+      return null;
+    }
+
+    async function readImageDate(index) {
+      if (dateCache.has(index)) return dateCache.get(index);
+      dateCache.set(index, null);
+      try {
+        const res = await fetch(FULL_IMAGES[index], { headers: { Range: "bytes=0-65535" } });
+        if (!res.ok) return null;
+        const date = parseExifDate(await res.arrayBuffer());
+        dateCache.set(index, date);
+        if (date && cards[index]) cards[index].el.dataset.meta = `${cards[index].el.dataset.index} · ${date}`;
+        if (date && currentLightboxIndex === index) updateLightboxTitle(index);
+        return date;
+      } catch {
+        return null;
+      }
+    }
+
+    function updateLightboxTitle(index) {
+      const num = String(index + 1).padStart(2, "0");
+      const date = dateCache.get(index);
+      lightboxTitle.textContent = date ? `WORK // ${num} / ${TOTAL_CARDS} — ${date}` : `WORK // ${num} / ${TOTAL_CARDS}`;
+    }
+
+    function loadFullReady(index) {
+      const i = (index + TOTAL_CARDS) % TOTAL_CARDS;
+      readImageDate(i);
+      if (fullImageCache.has(i)) return fullImageCache.get(i);
+      const promise = new Promise((resolve) => {
+        const im = new Image();
+        im.decoding = "async";
+        im.onload = () => {
+          (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => resolve(FULL_IMAGES[i]));
+        };
+        im.onerror = () => resolve(PREVIEW_IMAGES[i]);
+        im.src = FULL_IMAGES[i];
+      });
+      fullImageCache.set(i, promise);
+      return promise;
+    }
+
+    async function openLightbox(index, animateSwap = false) {
+      if (index < 0 || index >= TOTAL_CARDS) return;
+      const wasOpen = currentLightboxIndex >= 0;
+      currentLightboxIndex = index;
+      const num = String(index + 1).padStart(2, "0");
+      const token = ++lightboxToken;
+
+      updateLightboxTitle(index);
+      lightboxImg.alt = `Çalışma ${num}`;
+      loadFullReady(index - 1);
+      loadFullReady(index + 1);
+
+      const cachedOrPreview = fullImageCache.get(index);
+      let chosenSrc = PREVIEW_IMAGES[index];
+      if (cachedOrPreview) {
+        const resolved = await cachedOrPreview;
+        if (token !== lightboxToken || currentLightboxIndex !== index) return;
+        chosenSrc = resolved;
+      } else {
+        loadFullReady(index).then((resolved) => {
+          if (token === lightboxToken && currentLightboxIndex === index && lightboxImg.src !== resolved) {
+            lightboxImg.src = resolved;
+          }
+        });
+      }
+
+      gsap.killTweensOf(lightboxImg);
+      if (animateSwap && wasOpen) {
+        await gsap.to(lightboxImg, { opacity: 0, duration: 0.12, ease: "power2.in" });
+        if (token !== lightboxToken || currentLightboxIndex !== index) return;
+        lightboxImg.src = chosenSrc;
+        gsap.to(lightboxImg, { opacity: 1, duration: 0.18, ease: "power2.out" });
+      } else {
+        lightboxImg.src = chosenSrc;
+        gsap.set(lightboxImg, { opacity: 1 });
+      }
+
+      if (!wasOpen) {
+        setScrollMode();
+        lightbox.style.visibility = "visible";
+        lightbox.setAttribute("aria-hidden", "false");
+        gsap.killTweensOf([lightbox, lightboxPanel]);
+        gsap.fromTo(lightbox, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" });
+        gsap.fromTo(lightboxPanel, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: "power2.out" });
+      }
+    }
+
+    function closeLightbox() {
+      if (currentLightboxIndex < 0) return;
+      currentLightboxIndex = -1;
+      lightboxToken++;
+      setScrollMode();
+      lightbox.setAttribute("aria-hidden", "true");
+      gsap.killTweensOf([lightbox, lightboxPanel]);
+      gsap.to(lightbox, { opacity: 0, duration: 0.2, ease: "power2.in", onComplete: () => { lightbox.style.visibility = "hidden"; } });
+    }
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+    lightboxPrev.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS, true));
+    lightboxNext.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS, true));
+
+    window.addEventListener("keydown", (e) => {
+      if (currentLightboxIndex < 0) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS, true);
+      if (e.key === "ArrowRight") openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS, true);
+    });
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let U = 1;
+    let HEADER_H = 54;
+    let isMobile = false;
+    let worldH = window.innerHeight;
+    let scrollY = 0;
+    let lastScrollY = 0;
+    let touchHold = false;
+    let introStarted = false;
+    const lensAuto = window.matchMedia("(pointer: coarse)").matches;
+    const wm = { x: 0, y: 0 };
+    const spacer = document.getElementById("scroll-spacer");
+
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.09, smoothWheel: true, syncTouch: true, syncTouchLerp: 0.1 });
+    function setScrollMode() {
+      const on = isMobile && currentLightboxIndex < 0;
+      document.documentElement.style.overflowY = on ? "auto" : "hidden";
+      if (on) lenis.start(); else lenis.stop();
+    }
+
+    let swipeX = null;
+    lightbox.addEventListener("touchstart", (e) => { swipeX = e.touches[0].clientX; }, { passive: true });
+    lightbox.addEventListener("touchend", (e) => {
+      if (swipeX === null || currentLightboxIndex < 0) return;
+      const dx = e.changedTouches[0].clientX - swipeX;
+      swipeX = null;
+      if (Math.abs(dx) >= 50) openLightbox((currentLightboxIndex + (dx < 0 ? 1 : -1) + TOTAL_CARDS) % TOTAL_CARDS, true);
+    }, { passive: true });
+
+    function applyCardDimensions(cardObj, ratio) {
+      cardObj.ratio = ratio || cardObj.ratio || 0.75;
+      const safeRatio = Math.max(0.35, Math.min(2.8, cardObj.ratio));
+      let w = Math.sqrt(BASE_AREA * safeRatio);
+      let h = w / safeRatio;
+      if (w > MAX_SIDE) { w = MAX_SIDE; h = w / safeRatio; }
+      if (h > MAX_SIDE) { h = MAX_SIDE; w = h * safeRatio; }
+      if (w < MIN_SIDE) { w = MIN_SIDE; h = w / safeRatio; }
+      if (h < MIN_SIDE) { h = MIN_SIDE; w = h * safeRatio; }
+      w *= U; h *= U;
+      cardObj.w = w; cardObj.h = h;
+      cardObj.el.style.width = `${w}px`;
+      cardObj.el.style.height = `${h}px`;
+    }
+
+    let AREA = { x0: 0.06, x1: 0.94, y0: 0.16, y1: 0.90 };
+    let GRID_COLS = 9, GRID_ROWS = 6;
+    const seeded = (n) => { const x = Math.sin(n * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); };
+
+    function computeLayout() {
+      isMobile = viewW < 680;
+      HEADER_H = isMobile ? 44 : 54;
+      const mx = isMobile ? 26 : viewW * 0.06;
+      const top = isMobile ? HEADER_H + 34 : viewH * 0.16;
+      const bottom = isMobile ? 48 : viewH * 0.10;
+      const aw = viewW - mx * 2;
+      if (isMobile) {
+        const CELL_H = 128;
+        GRID_COLS = Math.max(3, Math.round(aw / 125));
+        GRID_ROWS = Math.ceil(TOTAL_CARDS / GRID_COLS);
+        worldH = top + GRID_ROWS * CELL_H + bottom;
+        U = Math.max(0.5, Math.min(1.15, Math.min((aw / GRID_COLS) / 130, CELL_H / 105)));
+      } else {
+        const ah = viewH - top - bottom;
+        GRID_COLS = Math.max(3, Math.ceil(Math.sqrt(TOTAL_CARDS * aw / ah)));
+        GRID_ROWS = Math.ceil(TOTAL_CARDS / GRID_COLS);
+        worldH = viewH;
+        U = Math.max(0.5, Math.min(1.15, Math.min((aw / GRID_COLS) / 130, (ah / GRID_ROWS) / 105)));
+      }
+      AREA = { x0: mx / viewW, x1: 1 - mx / viewW, y0: top / worldH, y1: 1 - bottom / worldH };
+    }
+
+    function generateAnchors() {
+      computeLayout();
+      const cells = [];
+      for (let r = 0; r < GRID_ROWS; r++) for (let c = 0; c < GRID_COLS; c++) cells.push({ r, c, k: seeded((r * GRID_COLS + c) * 31 + 7) });
+      const drop = new Set(cells.slice().sort((p, q) => p.k - q.k).slice(0, cells.length - TOTAL_CARDS).map((o) => o.r * GRID_COLS + o.c));
+      const cw = (AREA.x1 - AREA.x0) / GRID_COLS;
+      const ch = (AREA.y1 - AREA.y0) / GRID_ROWS;
+      const anchors = [];
+      let id = 0;
+      cells.forEach(({ r, c }) => {
+        if (drop.has(r * GRID_COLS + c)) return;
+        anchors.push({
+          baseX: AREA.x0 + (c + 0.5) * cw + (seeded(id * 3 + 1) - 0.5) * cw * 0.55,
+          baseY: AREA.y0 + (r + 0.5) * ch + (seeded(id * 5 + 2) - 0.5) * ch * 0.55,
+          depth: 0.4 + seeded(id * 19 + 8) * 0.9,
+          driftPhase: seeded(id * 7 + 3) * Math.PI * 2,
+          driftAmpX: 1.6 + seeded(id * 11 + 4) * 2.4,
+          driftAmpY: 1.8 + seeded(id * 13 + 5) * 2.6,
+          driftSpeed: 0.00038 + seeded(id * 17 + 6) * 0.00035
+        });
+        id++;
+      });
+      return anchors;
+    }
+
+    let ANCHORS = generateAnchors();
+
+    for (let i = 0; i < TOTAL_CARDS; i++) {
+      const el = document.createElement("div");
+      el.className = [
+        "work-card fixed left-0 top-0 w-[52px] h-[68px] bg-[#090909] rounded-[1px]",
+        "cursor-pointer overflow-hidden will-change-transform shadow-[0_4px_12px_rgba(0,0,0,0.13)]",
+        "before:content-[''] before:absolute before:inset-0 before:pointer-events-none before:z-[2]",
+        "before:bg-[radial-gradient(circle_at_var(--mx,50%)_var(--my,50%),rgba(255,255,255,0.18),transparent_65%)]",
+        "before:opacity-[var(--glow,0)]",
+        "after:content-[attr(data-meta)] after:absolute after:left-1 after:bottom-[3px] after:text-[7.5px]",
+        "after:tracking-[0.08em] after:text-white/90 after:bg-black/55 after:px-[3px] after:py-px",
+        "after:opacity-[var(--label-op,0)] after:pointer-events-none after:z-[3]"
+      ].join(" ");
+      const idxLabel = String(i + 1).padStart(2, "0");
+      el.dataset.index = idxLabel;
+      el.dataset.meta = idxLabel;
+
+      const img = document.createElement("img");
+      img.className = "block w-full h-full object-contain bg-[#090909] select-none";
+      img.alt = `Çalışma ${idxLabel}`;
+      img.loading = "eager";
+      img.decoding = "async";
+      img.draggable = false;
+
+      gsap.set(el, { transformPerspective: 800, transformOrigin: "50% 50%", xPercent: -50, yPercent: -50 });
+
+      const cardObj = {
+        el, img, index: i, anchor: ANCHORS[i],
+        x: 0, y: 0, w: 52, h: 68,
+        intro: 0, hover: 0, hovered: false, reveal: 0, revealed: false,
+        sx: null, sy: null, prox: 0, tiltX: 0, tiltY: 0, px: 0, py: 0, act: 0, scale: IDLE_SCALE,
+        set: {
+          x: gsap.quickSetter(el, "x", "px"),
+          y: gsap.quickSetter(el, "y", "px"),
+          scaleX: gsap.quickSetter(el, "scaleX"),
+          scaleY: gsap.quickSetter(el, "scaleY"),
+          rotationX: gsap.quickSetter(el, "rotationX", "deg"),
+          rotationY: gsap.quickSetter(el, "rotationY", "deg"),
+          opacity: gsap.quickSetter(el, "opacity")
+        }
+      };
+      cardObj.proxTo = gsap.quickTo(cardObj, "prox", { duration: 0.3, ease: "power3.out" });
+      cardObj.pxTo = gsap.quickTo(cardObj, "px", { duration: 0.9, ease: "power3.out" });
+      cardObj.pyTo = gsap.quickTo(cardObj, "py", { duration: 0.9, ease: "power3.out" });
+      cardObj.actTo = gsap.quickTo(cardObj, "act", { duration: 0.6, ease: "power2.out" });
+      cardObj.tiltXTo = gsap.quickTo(cardObj, "tiltX", { duration: 0.35, ease: "power2.out" });
+      cardObj.tiltYTo = gsap.quickTo(cardObj, "tiltY", { duration: 0.35, ease: "power2.out" });
+
+      img.addEventListener("load", () => {
+        if (img.naturalWidth && img.naturalHeight) applyCardDimensions(cardObj, img.naturalWidth / img.naturalHeight);
+      });
+
+      applyCardDimensions(cardObj, 0.76);
+      el.appendChild(img);
+      stage.appendChild(el);
+      cards.push(cardObj);
+    }
+
+    function startIntro() {
+      introStarted = true;
+      cards.forEach((c) => {
+        const sy = c.y - scrollY;
+        if (sy > -140 && sy < viewH + 100) { c.reveal = 1; c.revealed = true; }
+      });
+      gsap.to(cards, { intro: 1, duration: 0.8, stagger: { amount: 0.45, from: "center" }, ease: "back.out(1.4)" });
+      cards.forEach((_, i) => readImageDate(i));
+    }
+
+    const loaderEl = document.getElementById("loader");
+    const loaderTitle = document.getElementById("loader-title");
+    const loaderText = document.getElementById("loader-text");
+    const progress = { p: 0 };
+    let loadedCount = 0;
+
+    function paintLoader() {
+      loaderText.textContent = `${String(loadedCount).padStart(2, "0")} / ${TOTAL_CARDS} — ${Math.round(progress.p * 100)}%`;
+    }
+
+    function preloadImage(src, i) {
+      return new Promise((resolve) => {
+        const im = new Image();
+        im.decoding = "async";
+        const done = () => {
+          loadedCount++;
+          gsap.to(progress, { p: loadedCount / TOTAL_CARDS, duration: 0.35, ease: "power2.out", overwrite: "auto", onUpdate: paintLoader });
+          resolve();
+        };
+        im.onload = () => {
+          if (im.naturalWidth && im.naturalHeight) applyCardDimensions(cards[i], im.naturalWidth / im.naturalHeight);
+          (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(done);
+        };
+        im.onerror = () => {
+          cards[i].img.src = FULL_IMAGES[i];
+          done();
+        };
+        im.src = src;
+        cards[i].img.src = src;
+      });
+    }
+
+    Promise.all(PREVIEW_IMAGES.map(preloadImage)).then(() => {
+      gsap.to(progress, {
+        p: 1, duration: 0.25, ease: "power2.out", overwrite: "auto", onUpdate: paintLoader,
+        onComplete: () => {
+          const tl = gsap.timeline({ onComplete: () => loaderEl.remove() });
+          tl.to([loaderTitle, loaderText], { scale: 2.6, filter: "blur(16px)", opacity: 0, duration: 0.65, ease: "power3.in" })
+            .to(loaderEl, { opacity: 0, duration: 0.25, ease: "power2.out", onStart: startIntro }, "-=0.25");
+        }
+      });
+    });
+
+    stage.addEventListener("click", () => { if (hoverIdx >= 0 && currentLightboxIndex < 0) openLightbox(hoverIdx); });
+
+    const EDGES = [];
+    const TRIANGLES = [];
+    function buildMesh() {
+      EDGES.length = 0; TRIANGLES.length = 0;
+      const edgeSet = new Set();
+      const adj = Array.from({ length: TOTAL_CARDS }, () => new Set());
+      for (let i = 0; i < TOTAL_CARDS; i++) {
+        const list = [];
+        for (let j = 0; j < TOTAL_CARDS; j++) {
+          if (i === j) continue;
+          list.push({ j, d: Math.hypot((ANCHORS[i].baseX - ANCHORS[j].baseX) * viewW, (ANCHORS[i].baseY - ANCHORS[j].baseY) * worldH) });
+        }
+        list.sort((a, b) => a.d - b.d);
+        for (let k = 0; k < 4; k++) {
+          const a = Math.min(i, list[k].j), b = Math.max(i, list[k].j), key = `${a}-${b}`;
+          if (!edgeSet.has(key)) { edgeSet.add(key); EDGES.push([a, b]); adj[a].add(b); adj[b].add(a); }
+        }
+      }
+      for (let i = 0; i < TOTAL_CARDS; i++) {
+        const nList = Array.from(adj[i]).filter((n) => n > i);
+        for (let a = 0; a < nList.length; a++) for (let b = a + 1; b < nList.length; b++) {
+          if (adj[nList[a]].has(nList[b])) TRIANGLES.push([i, nList[a], nList[b]]);
+        }
+      }
+    }
+    buildMesh();
+
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const mouse = { x: -9999, y: -9999, active: false };
+
+    function resize() {
+      viewW = window.innerWidth; viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ANCHORS = generateAnchors();
+      cards.forEach((c, i) => { c.anchor = ANCHORS[i]; applyCardDimensions(c, c.ratio); });
+      buildMesh();
+      spacer.style.height = isMobile ? `${worldH}px` : "0px";
+      setScrollMode();
+    }
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => setTimeout(resize, 200));
+
+    let touchTimer = null;
+    function setPointer(e) { if (e.pointerType === "touch") touchHold = true; mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }
+    window.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") setPointer(e); });
+    window.addEventListener("pointerdown", (e) => { setPointer(e); if (e.pointerType === "touch") clearTimeout(touchTimer); });
+    const touchEnd = (e) => {
+      if (e.pointerType !== "touch") return;
+      clearTimeout(touchTimer);
+      touchTimer = setTimeout(() => { touchHold = false; if (!lensAuto) mouse.active = false; }, 900);
+    };
+    window.addEventListener("pointerup", touchEnd);
+    window.addEventListener("pointercancel", touchEnd);
+    document.documentElement.addEventListener("mouseleave", () => { mouse.active = false; });
+    resize();
+
+    function drawDenseMatrixGrid() {
+      const step = 28;
+      ctx.save();
+      ctx.strokeStyle = "rgba(64, 64, 70, 0.045)"; ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      for (let x = 0; x <= viewW; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, viewH); }
+      for (let y = 0; y <= viewH; y += step) { ctx.moveTo(0, y); ctx.lineTo(viewW, y); }
+      ctx.stroke();
+      ctx.font = "9px monospace";
+      for (let c = 0; c < viewW / step; c++) {
+        const x = c * step + 7;
+        for (let r = 0; r < viewH / 22; r++) {
+          const y = r * 22 + 14;
+          const dist = mouse.active ? Math.hypot(x - mouse.x, y - mouse.y) : 9999;
+          const alpha = dist < 165 ? 0.1 + (1 - dist / 165) * 0.42 : (((c * 11 + r * 7) % 8 === 0) ? 0.085 : 0.028);
+          ctx.fillStyle = `rgba(58, 58, 64, ${alpha.toFixed(3)})`;
+          ctx.fillText(((c * 13 + r * 5) % 2).toString(), x, y);
+        }
+      }
+      ctx.restore();
+    }
+
+    let hoverIdx = -1;
+    function setHover(idx) {
+      if (idx === hoverIdx) return;
+      if (hoverIdx >= 0) { cards[hoverIdx].hovered = false; gsap.to(cards[hoverIdx], { hover: 0, duration: 0.6, ease: "power3.out", overwrite: "auto" }); }
+      hoverIdx = idx;
+      if (idx >= 0) { cards[idx].hovered = true; gsap.to(cards[idx], { hover: 1, duration: 0.55, ease: "power3.out", overwrite: "auto" }); loadFullReady(idx); }
+      stage.style.cursor = idx >= 0 ? "pointer" : "default";
+    }
+
+    const REACH = 70, STICKY = 28;
+    function updateHover(interactive) {
+      if (!interactive) { setHover(-1); return; }
+      let best = -1, bs = Infinity;
+      cards.forEach((c, i) => {
+        if (c.intro < 0.6) return;
+        const d = Math.hypot(Math.max(Math.abs(wm.x - c.x) - c.w * c.scale * 0.5, 0), Math.max(Math.abs(wm.y - c.y) - c.h * c.scale * 0.5, 0));
+        if (d > REACH * Math.max(0.75, U)) return;
+        const score = d + Math.hypot(wm.x - c.x, wm.y - c.y) * 0.02 - (i === hoverIdx ? STICKY : 0);
+        if (score < bs) { bs = score; best = i; }
+      });
+      setHover(best);
+    }
+
+    const GAP = 6;
+    function separate() {
+      for (let it = 0; it < 8; it++) {
+        for (let i = 0; i < cards.length; i++) {
+          const A = cards[i];
+          for (let j = i + 1; j < cards.length; j++) {
+            const B = cards[j];
+            const ox = (A.w * A.scale + B.w * B.scale) * 0.5 + GAP - Math.abs(A.tx - B.tx);
+            if (ox <= 0) continue;
+            const oy = (A.h * A.scale + B.h * B.scale) * 0.5 + GAP - Math.abs(A.ty - B.ty);
+            if (oy <= 0) continue;
+            const wA = 1 + A.hover * 12 + A.scale * A.scale * 2, wB = 1 + B.hover * 12 + B.scale * B.scale * 2;
+            const fA = wB / (wA + wB), fB = wA / (wA + wB);
+            if (ox < oy) { const dir = A.tx <= B.tx ? -1 : 1; A.tx += dir * ox * fA; B.tx -= dir * ox * fB; }
+            else { const dir = A.ty <= B.ty ? -1 : 1; A.ty += dir * oy * fA; B.ty -= dir * oy * fB; }
+          }
+        }
+        cards.forEach((c) => {
+          const sM = Math.min(c.scale, 2.6);
+          const mX = c.w * sM * 0.5 + 10, mY = c.h * sM * 0.5 + HEADER_H;
+          c.tx = Math.max(mX, Math.min(viewW - mX, c.tx));
+          c.ty = Math.max(mY, Math.min(worldH - mY, c.ty));
+        });
+      }
+    }
+
+    function renderGsapFrame() {
+      const tick = gsap.ticker.time * 60;
+      scrollY = isMobile ? window.scrollY : 0;
+      if (lensAuto && isMobile) {
+        if (Math.abs(scrollY - lastScrollY) > 0.5) touchHold = false;
+        if (!touchHold) { mouse.x = viewW * 0.5; mouse.y = viewH * 0.5; mouse.active = true; }
+      }
+      lastScrollY = scrollY;
+      wm.x = mouse.x; wm.y = mouse.y + scrollY;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+      drawDenseMatrixGrid();
+
+      const interactive = mouse.active && currentLightboxIndex < 0;
+      updateHover(interactive);
+
+      cards.forEach((c) => {
+        const a = c.anchor;
+        let x = a.baseX * viewW + Math.cos(tick * a.driftSpeed + a.driftPhase) * a.driftAmpX;
+        let y = a.baseY * worldH + Math.sin(tick * a.driftSpeed * 0.85 + a.driftPhase) * a.driftAmpY;
+        const PROX_R = PROX_RADIUS * Math.max(0.65, U);
+        const proxTarget = interactive ? Math.exp(-(Math.hypot(x - wm.x, y - wm.y) ** 2) / (2 * PROX_R * PROX_R)) : 0;
+        c.proxTo(proxTarget);
+        c.actTo(interactive ? 1 : 0);
+        c.pxTo(interactive ? (mouse.x / viewW - 0.5) * PARALLAX * U * 2 * a.depth : 0);
+        c.pyTo(interactive ? (mouse.y / viewH - 0.5) * PARALLAX * U * 2 * a.depth : 0);
+        x += c.px + (interactive ? (wm.x - x) * c.prox * 0.07 : 0);
+        y += c.py + (interactive ? (wm.y - y) * c.prox * 0.07 : 0);
+        const base = IDLE_SCALE + (FAR_SCALE - IDLE_SCALE) * c.act;
+        const near = base + c.prox * (HOVER_SCALE - base);
+        const h = currentLightboxIndex >= 0 ? 0 : c.hover;
+        c.scale = (near + (HOVER_SCALE - near) * h) * Math.min(1, c.intro) * Math.min(1, c.reveal);
+        c.tx = x; c.ty = y;
+      });
+
+      separate();
+      cards.forEach((c) => {
+        if (c.sx === null) { c.sx = c.tx; c.sy = c.ty; }
+        c.sx += (c.tx - c.sx) * 0.35; c.sy += (c.ty - c.sy) * 0.35;
+        c.x = c.sx; c.y = c.sy;
+      });
+
+      let focusIdx = -1, best = 0.15;
+      cards.forEach((c, i) => { if (interactive && c.hover > best) { best = c.hover; focusIdx = i; } });
+
+      ctx.save();
+      ctx.translate(0, -scrollY);
+      TRIANGLES.forEach(([i, j, k]) => {
+        const a = cards[i], b = cards[j], c = cards[k];
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.closePath();
+        ctx.fillStyle = focusIdx >= 0 && (i === focusIdx || j === focusIdx || k === focusIdx) ? "rgba(63, 63, 70, 0.085)" : "rgba(90, 90, 98, 0.026)";
+        ctx.fill();
+      });
+      EDGES.forEach(([i, j]) => {
+        const a = cards[i], b = cards[j];
+        const isFocus = focusIdx >= 0 && (i === focusIdx || j === focusIdx);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = isFocus ? "rgba(58, 58, 64, 0.85)" : "rgba(88, 88, 96, 0.22)";
+        ctx.lineWidth = isFocus ? 1.35 : 0.7; ctx.stroke();
+      });
+      ctx.restore();
+
+      cards.forEach((c, i) => {
+        const isFocus = i === focusIdx;
+        if (introStarted && !c.revealed) {
+          const sy = c.y - scrollY;
+          if (sy > -140 && sy < viewH + 100) { c.revealed = true; gsap.to(c, { reveal: 1, duration: 0.7, ease: "back.out(1.4)" }); }
+        }
+        c.tiltXTo(interactive ? Math.max(-7, Math.min(7, (wm.y - c.y) * -0.025)) : 0);
+        c.tiltYTo(interactive ? Math.max(-7, Math.min(7, (wm.x - c.x) * 0.025)) : 0);
+        c.set.x(c.x); c.set.y(c.y - scrollY);
+        const sc = Math.max(0.001, c.scale);
+        c.set.scaleX(sc); c.set.scaleY(sc);
+        c.set.rotationX(c.tiltX); c.set.rotationY(c.tiltY);
+        c.set.opacity(Math.min(1, c.intro * 1.6) * Math.min(1, c.reveal * 1.6));
+
+        c.el.style.zIndex = String(Math.round(10 + c.scale * 25 + c.hover * 100));
+        const mx = Math.max(0, Math.min(100, ((wm.x - (c.x - c.w * 0.5)) / c.w) * 100));
+        const my = Math.max(0, Math.min(100, ((wm.y - (c.y - c.h * 0.5)) / c.h) * 100));
+        c.el.style.setProperty("--mx", `${mx.toFixed(1)}%`);
+        c.el.style.setProperty("--my", `${my.toFixed(1)}%`);
+        c.el.style.setProperty("--glow", c.hover > 0.5 ? "1" : "0.08");
+        c.el.style.setProperty("--label-op", c.hover > 0.6 ? "1" : "0");
+        c.el.style.boxShadow = c.hover > 0.3 ? "0 28px 60px rgba(38, 38, 42, 0.36), 0 8px 18px rgba(0, 0, 0, 0.18)" : "0 4px 12px rgba(0, 0, 0, 0.10)";
+      });
+
+      ctx.save();
+      ctx.translate(0, -scrollY);
+      cards.forEach((c, i) => {
+        const size = i === focusIdx ? 7 : 3.5;
+        ctx.fillStyle = i === focusIdx ? "#3f3f46" : "rgba(75, 75, 82, 0.45)";
+        ctx.fillRect(c.x - size * 0.5, c.y - size * 0.5, size, size);
+      });
+      ctx.restore();
+    }
+
+    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.add(renderGsapFrame);
+  </script>
+</body>
+</html>
