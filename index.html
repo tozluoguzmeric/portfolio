@@ -72,88 +72,17 @@
     const PREVIEW_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${PREVIEW_DIR}/${nameOf(i)}`);
 
     const cards = [];
-    const dateCache = new Map();
     const fullImageCache = new Map();
     let currentLightboxIndex = -1;
     let lightboxToken = 0;
 
-    function parseExifDate(buffer) {
-      const v = new DataView(buffer);
-      if (v.byteLength < 12 || v.getUint16(0) !== 0xffd8) return null;
-      let offset = 2;
-      while (offset + 4 < v.byteLength) {
-        const marker = v.getUint16(offset);
-        const size = v.getUint16(offset + 2);
-        if (marker === 0xffe1 && offset + 10 < v.byteLength) {
-          const header = String.fromCharCode(v.getUint8(offset + 4), v.getUint8(offset + 5), v.getUint8(offset + 6), v.getUint8(offset + 7));
-          if (header === "Exif") {
-            const tiff = offset + 10;
-            const little = v.getUint16(tiff) === 0x4949;
-            const read16 = (p) => v.getUint16(p, little);
-            const read32 = (p) => v.getUint32(p, little);
-            const ifd0 = tiff + read32(tiff + 4);
-            const readAscii = (ptr, len) => {
-              let out = "";
-              for (let k = 0; k < len - 1 && ptr + k < v.byteLength; k++) {
-                const ch = v.getUint8(ptr + k);
-                if (ch) out += String.fromCharCode(ch);
-              }
-              return out.trim();
-            };
-            const scanDir = (dirPtr, exifPtrOut) => {
-              if (dirPtr + 2 > v.byteLength) return null;
-              const entries = read16(dirPtr);
-              for (let e = 0; e < entries; e++) {
-                const p = dirPtr + 2 + e * 12;
-                if (p + 12 > v.byteLength) break;
-                const tag = read16(p);
-                const count = read32(p + 4);
-                const valOffset = count > 4 ? tiff + read32(p + 8) : p + 8;
-                if (tag === 0x8769 && exifPtrOut) exifPtrOut.val = tiff + read32(p + 8);
-                if (tag === 0x9003 || tag === 0x0132) {
-                  const m = readAscii(valOffset, count).match(/(\d{4}):(\d{2}):(\d{2})/);
-                  if (m) return `${m[1]}.${m[2]}.${m[3]}`;
-                }
-              }
-              return null;
-            };
-            const exifSub = { val: 0 };
-            const d0 = scanDir(ifd0, exifSub);
-            const d1 = exifSub.val ? scanDir(exifSub.val, null) : null;
-            if (d1 || d0) return d1 || d0;
-          }
-        }
-        if ((marker & 0xff00) !== 0xff00 || size < 2) break;
-        offset += 2 + size;
-      }
-      return null;
-    }
-
-    async function readImageDate(index) {
-      if (dateCache.has(index)) return dateCache.get(index);
-      dateCache.set(index, null);
-      try {
-        const res = await fetch(FULL_IMAGES[index], { headers: { Range: "bytes=0-65535" } });
-        if (!res.ok) return null;
-        const date = parseExifDate(await res.arrayBuffer());
-        dateCache.set(index, date);
-        if (date && cards[index]) cards[index].el.dataset.meta = `${cards[index].el.dataset.index} · ${date}`;
-        if (date && currentLightboxIndex === index) updateLightboxTitle(index);
-        return date;
-      } catch {
-        return null;
-      }
-    }
-
     function updateLightboxTitle(index) {
       const num = String(index + 1).padStart(2, "0");
-      const date = dateCache.get(index);
-      lightboxTitle.textContent = date ? `WORK // ${num} / ${TOTAL_CARDS} — ${date}` : `WORK // ${num} / ${TOTAL_CARDS}`;
+      lightboxTitle.textContent = `WORK // ${num} / ${TOTAL_CARDS}`;
     }
 
     function loadFullReady(index) {
       const i = (index + TOTAL_CARDS) % TOTAL_CARDS;
-      readImageDate(i);
       if (fullImageCache.has(i)) return fullImageCache.get(i);
       const promise = new Promise((resolve) => {
         const im = new Image();
@@ -400,7 +329,6 @@
         if (sy > -140 && sy < viewH + 100) { c.reveal = 1; c.revealed = true; }
       });
       gsap.to(cards, { intro: 1, duration: 0.8, stagger: { amount: 0.45, from: "center" }, ease: "back.out(1.4)" });
-      cards.forEach((_, i) => readImageDate(i));
     }
 
     const loaderEl = document.getElementById("loader");
