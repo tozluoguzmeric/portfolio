@@ -67,9 +67,8 @@
 
     const FULL_DIR = "images";
     const PREVIEW_DIR = "preview";
-    const nameOf = (i) => `${String(i + 1).padStart(2, "0")}.jpg`;
     const FULL_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${FULL_DIR}/${String(i + 1).padStart(2, "0")}.webp`);
-    const PREVIEW_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${PREVIEW_DIR}/${nameOf(i)}`);
+    const PREVIEW_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${PREVIEW_DIR}/${String(i + 1).padStart(2, "0")}.webp`);
 
     const cards = [];
     const fullImageCache = new Map();
@@ -312,11 +311,20 @@
       cardObj.tiltXTo = gsap.quickTo(cardObj, "tiltX", { duration: 0.35, ease: "power2.out" });
       cardObj.tiltYTo = gsap.quickTo(cardObj, "tiltY", { duration: 0.35, ease: "power2.out" });
 
-      img.addEventListener("load", () => {
-        if (img.naturalWidth && img.naturalHeight) applyCardDimensions(cardObj, img.naturalWidth / img.naturalHeight);
-        onCardImageSettled();
+      img.addEventListener("load", async () => {
+        try {
+          if (img.decode) await img.decode();
+          if (img.naturalWidth && img.naturalHeight) applyCardDimensions(cardObj, img.naturalWidth / img.naturalHeight);
+          onCardImageSettled(cardObj);
+        } catch {
+          failedPreviews.add(idxLabel);
+          paintLoader();
+        }
       });
-      img.addEventListener("error", onCardImageSettled, { once: true });
+      img.addEventListener("error", () => {
+        failedPreviews.add(idxLabel);
+        paintLoader();
+      }, { once: true });
 
       applyCardDimensions(cardObj, 0.76);
       el.appendChild(img);
@@ -338,27 +346,56 @@
     const loaderTitle = document.getElementById("loader-title");
     const loaderText = document.getElementById("loader-text");
     const progress = { p: 0 };
+    const loaderStartTime = performance.now();
+    const MIN_LOADER_DURATION = 3000;
+    const failedPreviews = new Set();
     let loadedCount = 0;
     let loaderFinished = false;
+    let loaderFinishTimer = null;
 
     function paintLoader() {
-      loaderText.textContent = `${String(loadedCount).padStart(2, "0")} / ${TOTAL_CARDS} — ${Math.round(progress.p * 100)}%`;
+      const failures = failedPreviews.size ? ` — HATA: ${Array.from(failedPreviews).join(", ")}` : "";
+      loaderText.textContent = `${String(loadedCount).padStart(2, "0")} / ${TOTAL_CARDS} — ${Math.round(progress.p * 100)}%${failures}`;
     }
 
     function finishLoader() {
-      if (loaderFinished) return;
+      if (loaderFinished || loadedCount < TOTAL_CARDS) return;
+      const remaining = MIN_LOADER_DURATION - (performance.now() - loaderStartTime);
+      if (remaining > 0) {
+        if (loaderFinishTimer === null) loaderFinishTimer = setTimeout(finishLoader, remaining);
+        return;
+      }
       loaderFinished = true;
-      gsap.to([loaderTitle, loaderText], { scale: 2.6, filter: "blur(16px)", opacity: 0, duration: 0.65, ease: "power3.in" });
-      gsap.to(loaderEl, { opacity: 0, duration: 0.25, delay: 0.4, ease: "power2.out", onStart: startIntro, onComplete: () => loaderEl.remove() });
+      clearInterval(loaderProgressTimer);
+      gsap.to(progress, {
+        p: 1, duration: 0.2, ease: "power2.out", onUpdate: paintLoader,
+        onComplete: () => {
+          gsap.to([loaderTitle, loaderText], { scale: 2.6, filter: "blur(16px)", opacity: 0, duration: 0.65, ease: "power3.in" });
+          gsap.to(loaderEl, { opacity: 0, duration: 0.25, delay: 0.4, ease: "power2.out", onStart: startIntro, onComplete: () => loaderEl.remove() });
+        }
+      });
     }
 
-    function onCardImageSettled() {
+    function onCardImageSettled(cardObj) {
+      if (cardObj.previewSettled) return;
+      cardObj.previewSettled = true;
       loadedCount++;
-      gsap.to(progress, { p: loadedCount / TOTAL_CARDS, duration: 0.35, ease: "power2.out", overwrite: "auto", onUpdate: paintLoader });
-      if (loadedCount >= 6) finishLoader();
+      paintLoader();
+      finishLoader();
     }
 
-    setTimeout(finishLoader, 1500);
+    function updateLoaderProgress() {
+      if (loaderFinished) return;
+      const loadProgress = loadedCount / TOTAL_CARDS;
+      const timeProgress = Math.min(1, (performance.now() - loaderStartTime) / MIN_LOADER_DURATION);
+      const nextProgress = Math.min(loadProgress, timeProgress);
+      if (nextProgress > progress.p) {
+        gsap.to(progress, { p: nextProgress, duration: 0.08, ease: "none", overwrite: true, onUpdate: paintLoader });
+      }
+      finishLoader();
+    }
+
+    const loaderProgressTimer = setInterval(updateLoaderProgress, 50);
 
     stage.addEventListener("click", () => { if (hoverIdx >= 0 && currentLightboxIndex < 0) openLightbox(hoverIdx); });
 
