@@ -3,9 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
   <title>oğuz meriç tozlu — 47-Node Archive</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.css" />
+  <style>
+    body, header, #loader, #theme-toggle {
+      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+    }
+
+    html.dark-theme body {
+      background-color: #0b0b0e;
+      color: #e4e4e7;
+    }
+
+    html.dark-theme header {
+      background-color: rgba(15, 15, 18, 0.9);
+      border-color: rgba(228, 228, 231, 0.22);
+    }
+
+    html.dark-theme header h1,
+    html.dark-theme header span {
+      color: #e4e4e7;
+    }
+
+    html.dark-theme #loader {
+      background-color: #0b0b0e;
+    }
+
+    html.dark-theme #loader-title {
+      color: #f4f4f5;
+    }
+
+    html.dark-theme #loader-text {
+      color: #a1a1aa;
+    }
+
+    html.dark-theme #theme-toggle {
+      color: #e4e4e7;
+      background-color: rgba(39, 39, 42, 0.8);
+      border-color: rgba(228, 228, 231, 0.3);
+    }
+
+    #theme-toggle:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+  </style>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("portfolio-theme");
+      if (savedTheme === "dark" || (savedTheme === null && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark-theme");
+      }
+    } catch (error) {
+      console.warn("Could not read the saved theme preference.", error);
+    }
+  </script>
 </head>
 <body class="w-full overscroll-none select-none bg-white text-[#111] font-mono">
   <div id="scroll-spacer" class="w-full pointer-events-none"></div>
@@ -13,7 +67,11 @@
 
   <header class="fixed top-[14px] max-[680px]:top-[10px] inset-x-6 max-[680px]:inset-x-4 z-[90] flex justify-between items-baseline pb-2 border-b border-[rgba(58,58,64,0.22)] bg-white/90 backdrop-blur-[2px] pointer-events-none">
     <h1 class="text-[11px] max-[680px]:text-[10px] tracking-[0.18em] max-[680px]:tracking-[0.12em] uppercase font-semibold text-[#262629]">oğuz meriç tozlu</h1>
-    <span class="text-[11px] max-[680px]:text-[10px] tracking-[0.12em] uppercase font-semibold text-[#262629]">TOZLUOGUZMERIC@GMAIL.COM</span>
+    <div class="flex items-center gap-3 max-[680px]:gap-1.5 pointer-events-none">
+      <span class="text-[11px] max-[680px]:text-[8px] tracking-[0.12em] max-[680px]:tracking-[0.04em] uppercase font-semibold text-[#262629]">TOZLUOGUZMERIC@GMAIL.COM</span>
+      <button id="theme-toggle" type="button" aria-label="Koyu temaya geç" aria-pressed="false" title="Koyu temaya geç"
+              class="pointer-events-auto w-8 h-8 max-[680px]:w-7 max-[680px]:h-7 flex items-center justify-center rounded-full border border-[rgba(58,58,64,0.28)] bg-white/80 text-[#262629] text-base cursor-pointer hover:bg-[#f1f1f2]">☾</button>
+    </div>
   </header>
 
   <main id="stage" class="fixed inset-0 w-full h-dvh z-[1] overflow-hidden touch-none"></main>
@@ -69,6 +127,30 @@
     const lightboxClose = document.getElementById("lightbox-close");
     const lightboxPrev = document.getElementById("lightbox-prev");
     const lightboxNext = document.getElementById("lightbox-next");
+    const themeToggle = document.getElementById("theme-toggle");
+    let isDarkMode = document.documentElement.classList.contains("dark-theme");
+
+    function applyTheme(dark, persist = true) {
+      isDarkMode = dark;
+      document.documentElement.classList.toggle("dark-theme", dark);
+      const label = dark ? "Açık temaya geç" : "Koyu temaya geç";
+      themeToggle.textContent = dark ? "☀" : "☾";
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.setAttribute("title", label);
+      themeToggle.setAttribute("aria-pressed", String(dark));
+      document.querySelector('meta[name="theme-color"]').content = dark ? "#0b0b0e" : "#ffffff";
+
+      if (persist) {
+        try {
+          localStorage.setItem("portfolio-theme", dark ? "dark" : "light");
+        } catch (error) {
+          console.warn("Could not save the theme preference.", error);
+        }
+      }
+    }
+
+    applyTheme(isDarkMode, false);
+    themeToggle.addEventListener("click", () => applyTheme(!isDarkMode));
 
     const FULL_DIR = "images";
     const PREVIEW_DIR = "preview";
@@ -562,14 +644,18 @@
       TRIANGLES.forEach(([i, j, k]) => {
         const a = cards[i], b = cards[j], c = cards[k];
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.closePath();
-        ctx.fillStyle = focusIdx >= 0 && (i === focusIdx || j === focusIdx || k === focusIdx) ? "rgba(63, 63, 70, 0.085)" : "rgba(90, 90, 98, 0.026)";
+        ctx.fillStyle = isDarkMode
+          ? (focusIdx >= 0 && (i === focusIdx || j === focusIdx || k === focusIdx) ? "rgba(244, 244, 245, 0.13)" : "rgba(228, 228, 231, 0.045)")
+          : (focusIdx >= 0 && (i === focusIdx || j === focusIdx || k === focusIdx) ? "rgba(63, 63, 70, 0.085)" : "rgba(90, 90, 98, 0.026)");
         ctx.fill();
       });
       EDGES.forEach(([i, j]) => {
         const a = cards[i], b = cards[j];
         const isFocus = focusIdx >= 0 && (i === focusIdx || j === focusIdx);
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = isFocus ? "rgba(58, 58, 64, 0.85)" : "rgba(88, 88, 96, 0.22)";
+        ctx.strokeStyle = isDarkMode
+          ? (isFocus ? "rgba(244, 244, 245, 0.85)" : "rgba(203, 213, 225, 0.3)")
+          : (isFocus ? "rgba(58, 58, 64, 0.85)" : "rgba(88, 88, 96, 0.22)");
         ctx.lineWidth = isFocus ? 1.35 : 0.7; ctx.stroke();
       });
       ctx.restore();
@@ -602,7 +688,9 @@
       ctx.translate(0, -scrollY);
       cards.forEach((c, i) => {
         const size = i === focusIdx ? 7 : 3.5;
-        ctx.fillStyle = i === focusIdx ? "#3f3f46" : "rgba(75, 75, 82, 0.45)";
+        ctx.fillStyle = isDarkMode
+          ? (i === focusIdx ? "#f4f4f5" : "rgba(203, 213, 225, 0.6)")
+          : (i === focusIdx ? "#3f3f46" : "rgba(75, 75, 82, 0.45)");
         ctx.fillRect(c.x - size * 0.5, c.y - size * 0.5, size, size);
       });
       ctx.restore();
