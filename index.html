@@ -47,6 +47,11 @@
     const BASE_AREA = 52 * 68;
     const MIN_SIDE = 34;
     const MAX_SIDE = 88;
+    const LOW_POWER_DEVICE =
+      (navigator.hardwareConcurrency || 8) <= 4 ||
+      (navigator.deviceMemory || 8) <= 4 ||
+      navigator.connection?.saveData === true;
+    const MAX_DPR = LOW_POWER_DEVICE ? 1 : 1.5;
     const IDLE_SCALE = 1.38;
     const HOVER_SCALE = 2.5;
     const FAR_SCALE = 0.8;
@@ -426,12 +431,12 @@
     }
     buildMesh();
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     const mouse = { x: -9999, y: -9999, active: false };
 
     function resize() {
       viewW = window.innerWidth; viewH = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
       canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ANCHORS = generateAnchors();
@@ -458,28 +463,6 @@
     document.documentElement.addEventListener("mouseleave", () => { mouse.active = false; });
     resize();
 
-    function drawDenseMatrixGrid() {
-      const step = 28;
-      ctx.save();
-      ctx.strokeStyle = "rgba(64, 64, 70, 0.045)"; ctx.lineWidth = 0.6;
-      ctx.beginPath();
-      for (let x = 0; x <= viewW; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, viewH); }
-      for (let y = 0; y <= viewH; y += step) { ctx.moveTo(0, y); ctx.lineTo(viewW, y); }
-      ctx.stroke();
-      ctx.font = "9px monospace";
-      for (let c = 0; c < viewW / step; c++) {
-        const x = c * step + 7;
-        for (let r = 0; r < viewH / 22; r++) {
-          const y = r * 22 + 14;
-          const dist = mouse.active ? Math.hypot(x - mouse.x, y - mouse.y) : 9999;
-          const alpha = dist < 165 ? 0.1 + (1 - dist / 165) * 0.42 : (((c * 11 + r * 7) % 8 === 0) ? 0.085 : 0.028);
-          ctx.fillStyle = `rgba(58, 58, 64, ${alpha.toFixed(3)})`;
-          ctx.fillText(((c * 13 + r * 5) % 2).toString(), x, y);
-        }
-      }
-      ctx.restore();
-    }
-
     let hoverIdx = -1;
     function setHover(idx) {
       if (idx === hoverIdx) return;
@@ -505,7 +488,8 @@
 
     const GAP = 6;
     function separate() {
-      for (let it = 0; it < 8; it++) {
+      const iterations = LOW_POWER_DEVICE ? 2 : 4;
+      for (let it = 0; it < iterations; it++) {
         for (let i = 0; i < cards.length; i++) {
           const A = cards[i];
           for (let j = i + 1; j < cards.length; j++) {
@@ -540,7 +524,6 @@
       wm.x = mouse.x; wm.y = mouse.y + scrollY;
 
       ctx.clearRect(0, 0, viewW, viewH);
-      drawDenseMatrixGrid();
 
       const interactive = mouse.active && currentLightboxIndex < 0;
       updateHover(interactive);
@@ -625,7 +608,8 @@
       ctx.restore();
     }
 
-    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.fps(LOW_POWER_DEVICE ? 30 : 50);
+    gsap.ticker.lagSmoothing(500, 33);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.add(renderGsapFrame);
   </script>
