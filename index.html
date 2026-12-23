@@ -198,7 +198,7 @@
       return promise;
     }
 
-    async function openLightbox(index, animateSwap = false) {
+    function openLightbox(index, animateSwap = false) {
       if (index < 0 || index >= TOTAL_CARDS) return;
       const wasOpen = currentLightboxIndex >= 0;
       currentLightboxIndex = index;
@@ -207,33 +207,20 @@
 
       updateLightboxTitle(index);
       lightboxImg.alt = `Çalışma ${num}`;
-      loadFullReady(index - 1);
-      loadFullReady(index + 1);
-
-      const cachedOrPreview = fullImageCache.get(index);
-      let chosenSrc = PREVIEW_IMAGES[index];
-      if (cachedOrPreview) {
-        const resolved = await cachedOrPreview;
-        if (token !== lightboxToken || currentLightboxIndex !== index) return;
-        chosenSrc = resolved;
-      } else {
-        loadFullReady(index).then((resolved) => {
-          if (token === lightboxToken && currentLightboxIndex === index && lightboxImg.src !== resolved) {
-            lightboxImg.src = resolved;
-          }
-        });
-      }
-
       gsap.killTweensOf(lightboxImg);
-      if (animateSwap && wasOpen) {
-        await gsap.to(lightboxImg, { opacity: 0, duration: 0.12, ease: "power2.in" });
+      lightboxImg.src = PREVIEW_IMAGES[index];
+      gsap.fromTo(lightboxImg, { opacity: animateSwap && wasOpen ? 0.65 : 1 }, {
+        opacity: 1,
+        duration: animateSwap && wasOpen ? 0.12 : 0,
+        ease: "power2.out"
+      });
+
+      loadFullReady(index).then((resolved) => {
         if (token !== lightboxToken || currentLightboxIndex !== index) return;
-        lightboxImg.src = chosenSrc;
-        gsap.to(lightboxImg, { opacity: 1, duration: 0.18, ease: "power2.out" });
-      } else {
-        lightboxImg.src = chosenSrc;
-        gsap.set(lightboxImg, { opacity: 1 });
-      }
+        if (resolved !== PREVIEW_IMAGES[index]) lightboxImg.src = resolved;
+        loadFullReady(index - 1);
+        loadFullReady(index + 1);
+      });
 
       if (!wasOpen) {
         setScrollMode();
