@@ -64,6 +64,23 @@
       outline: 2px solid currentColor;
       outline-offset: 3px;
     }
+
+    @keyframes lightbox-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #lightbox-spinner {
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 2px solid rgba(228, 228, 231, 0.24);
+      border-top-color: #e4e4e7;
+      border-radius: 50%;
+      animation: lightbox-spin 700ms linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #lightbox-spinner { animation-duration: 1.8s; }
+    }
   </style>
   <script>
     try {
@@ -95,13 +112,17 @@
        class="fixed inset-0 z-[200] flex items-center justify-center px-[84px] py-8 max-[680px]:px-4 max-[680px]:py-5 bg-[rgba(15,15,18,0.78)] backdrop-blur-[6px] opacity-0 invisible touch-none">
     <button id="lightbox-prev" type="button" aria-label="Önceki çalışma"
             class="fixed top-1/2 -translate-y-1/2 left-[22px] z-[220] w-12 h-16 flex items-center justify-center bg-[rgba(17,17,20,0.72)] text-[#e4e4e7] border border-white/20 text-lg cursor-pointer backdrop-blur-[4px] hover:bg-white hover:text-[#090909] hover:border-white max-[680px]:top-auto max-[680px]:bottom-[18px] max-[680px]:translate-y-0 max-[680px]:w-11 max-[680px]:h-11 max-[680px]:left-[18px]">←</button>
-    <div class="lightbox-panel relative max-w-[min(84vw,1120px)] max-h-[86vh] max-[680px]:max-w-[94vw] max-[680px]:max-h-[74dvh] bg-[#090909] border border-white/20 shadow-[0_30px_90px_rgba(0,0,0,0.55)] flex flex-col overflow-hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-panel relative w-[min(84vw,1120px)] max-h-[86vh] max-[680px]:w-[94vw] max-[680px]:max-h-[74dvh] bg-[#090909] border border-white/20 shadow-[0_30px_90px_rgba(0,0,0,0.55)] flex flex-col overflow-hidden" role="dialog" aria-modal="true">
       <div class="flex items-center justify-between gap-4 px-3.5 py-2.5 bg-[#111114] text-[#e4e4e7] text-[11px] tracking-[0.14em] border-b border-white/10 shrink-0">
         <span id="lightbox-title">WORK // 01 / 47</span>
         <button id="lightbox-close" type="button" class="bg-transparent text-[#e4e4e7] border border-white/20 px-2.5 py-1 text-[11px] cursor-pointer hover:bg-white hover:text-[#090909]">×</button>
       </div>
-      <div class="flex items-center justify-center p-[18px] max-[680px]:p-2 bg-[#090909] overflow-hidden">
+      <div class="relative flex w-full h-[calc(86vh-86px)] items-center justify-center p-[18px] max-[680px]:h-[calc(74dvh-86px)] max-[680px]:p-2 bg-[#090909] overflow-hidden">
         <img id="lightbox-img" src="" alt="" decoding="async" class="block max-w-full max-h-[calc(86vh-86px)] max-[680px]:max-h-[calc(74dvh-86px)] object-contain will-change-opacity" />
+        <div id="lightbox-loading" class="absolute inset-0 flex items-center justify-center gap-3 bg-[#090909]" role="status" aria-live="polite">
+          <span id="lightbox-spinner" aria-hidden="true"></span>
+          <span id="lightbox-loading-text" class="sr-only">Görsel yükleniyor</span>
+        </div>
       </div>
     </div>
     <button id="lightbox-next" type="button" aria-label="Sonraki çalışma"
@@ -138,6 +159,9 @@
     const lightbox = document.getElementById("lightbox");
     const lightboxPanel = lightbox.querySelector(".lightbox-panel");
     const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxLoading = document.getElementById("lightbox-loading");
+    const lightboxSpinner = document.getElementById("lightbox-spinner");
+    const lightboxLoadingText = document.getElementById("lightbox-loading-text");
     const lightboxTitle = document.getElementById("lightbox-title");
     const lightboxClose = document.getElementById("lightbox-close");
     const lightboxPrev = document.getElementById("lightbox-prev");
@@ -198,7 +222,7 @@
       return promise;
     }
 
-    function openLightbox(index, animateSwap = false) {
+    function openLightbox(index) {
       if (index < 0 || index >= TOTAL_CARDS) return;
       const wasOpen = currentLightboxIndex >= 0;
       currentLightboxIndex = index;
@@ -208,18 +232,32 @@
       updateLightboxTitle(index);
       lightboxImg.alt = `Çalışma ${num}`;
       gsap.killTweensOf(lightboxImg);
-      lightboxImg.src = PREVIEW_IMAGES[index];
-      gsap.fromTo(lightboxImg, { opacity: animateSwap && wasOpen ? 0.65 : 1 }, {
-        opacity: 1,
-        duration: animateSwap && wasOpen ? 0.12 : 0,
-        ease: "power2.out"
-      });
+      lightboxImg.onload = null;
+      lightboxImg.onerror = null;
+      lightboxImg.removeAttribute("src");
+      lightboxImg.style.visibility = "hidden";
+      gsap.set(lightboxImg, { opacity: 0 });
+      lightboxLoading.hidden = false;
+      lightboxSpinner.hidden = false;
+      lightboxLoadingText.classList.add("sr-only");
+      lightboxLoadingText.textContent = "Görsel yükleniyor";
 
       loadFullReady(index).then((resolved) => {
         if (token !== lightboxToken || currentLightboxIndex !== index) return;
-        if (resolved !== PREVIEW_IMAGES[index]) lightboxImg.src = resolved;
-        loadFullReady(index - 1);
-        loadFullReady(index + 1);
+        lightboxImg.onload = () => {
+          if (token !== lightboxToken || currentLightboxIndex !== index) return;
+          lightboxLoading.hidden = true;
+          lightboxImg.style.visibility = "visible";
+          gsap.to(lightboxImg, { opacity: 1, duration: 0.16, ease: "power2.out" });
+        };
+        lightboxImg.onerror = () => {
+          if (token !== lightboxToken || currentLightboxIndex !== index) return;
+          lightboxSpinner.hidden = true;
+          lightboxLoadingText.classList.remove("sr-only");
+          lightboxLoadingText.textContent = "Görsel yüklenemedi";
+        };
+        lightboxImg.src = resolved;
+        if (lightboxImg.complete && lightboxImg.naturalWidth > 0) lightboxImg.onload();
       });
 
       if (!wasOpen) {
@@ -244,14 +282,14 @@
 
     lightboxClose.addEventListener("click", closeLightbox);
     lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
-    lightboxPrev.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS, true));
-    lightboxNext.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS, true));
+    lightboxPrev.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS));
+    lightboxNext.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS));
 
     window.addEventListener("keydown", (e) => {
       if (currentLightboxIndex < 0) return;
       if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS, true);
-      if (e.key === "ArrowRight") openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS, true);
+      if (e.key === "ArrowLeft") openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS);
+      if (e.key === "ArrowRight") openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS);
     });
 
     let viewW = window.innerWidth;
@@ -281,7 +319,7 @@
       if (swipeX === null || currentLightboxIndex < 0) return;
       const dx = e.changedTouches[0].clientX - swipeX;
       swipeX = null;
-      if (Math.abs(dx) >= 50) openLightbox((currentLightboxIndex + (dx < 0 ? 1 : -1) + TOTAL_CARDS) % TOTAL_CARDS, true);
+      if (Math.abs(dx) >= 50) openLightbox((currentLightboxIndex + (dx < 0 ? 1 : -1) + TOTAL_CARDS) % TOTAL_CARDS);
     }, { passive: true });
 
     function applyCardDimensions(cardObj, ratio) {
