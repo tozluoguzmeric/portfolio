@@ -117,8 +117,8 @@
         <span id="lightbox-title">WORK // 01 / 47</span>
         <button id="lightbox-close" type="button" class="bg-transparent text-[#e4e4e7] border border-white/20 px-2.5 py-1 text-[11px] cursor-pointer hover:bg-white hover:text-[#090909]">×</button>
       </div>
-      <div class="relative flex w-full h-[calc(86vh-94px)] items-center justify-center p-[18px] max-[680px]:h-[calc(74dvh-94px)] max-[680px]:p-2 bg-[#090909] overflow-hidden">
-        <img id="lightbox-img" src="" alt="" decoding="async" class="block max-w-full max-h-[calc(86vh-94px)] max-[680px]:max-h-[calc(74dvh-94px)] object-contain will-change-opacity transition-transform duration-150" />
+      <div id="lightbox-image-frame" class="relative flex w-full h-[calc(86vh-94px)] items-center justify-center p-[18px] max-[680px]:h-[calc(74dvh-94px)] max-[680px]:p-2 bg-[#090909] overflow-hidden touch-none">
+        <img id="lightbox-img" src="" alt="" decoding="async" class="block max-w-full max-h-[calc(86vh-94px)] max-[680px]:max-h-[calc(74dvh-94px)] object-contain will-change-transform" />
         <div id="lightbox-loading" class="absolute inset-0 flex items-center justify-center gap-3 bg-[#090909]" role="status" aria-live="polite">
           <span id="lightbox-spinner" aria-hidden="true"></span>
           <span id="lightbox-loading-text" class="sr-only">Görsel yükleniyor</span>
@@ -167,6 +167,7 @@
 
     const lightbox = document.getElementById("lightbox");
     const lightboxPanel = lightbox.querySelector(".lightbox-panel");
+    const lightboxImageFrame = document.getElementById("lightbox-image-frame");
     const lightboxImg = document.getElementById("lightbox-img");
     const lightboxLoading = document.getElementById("lightbox-loading");
     const lightboxSpinner = document.getElementById("lightbox-spinner");
@@ -214,14 +215,69 @@
     let currentLightboxIndex = -1;
     let lightboxToken = 0;
     let lightboxZoom = 1;
+    let lightboxPanX = 0;
+    let lightboxPanY = 0;
+    let panPointerId = null;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
 
     function setLightboxZoom(zoom) {
       lightboxZoom = Math.max(1, Math.min(4, zoom));
-      lightboxImg.style.transform = `scale(${lightboxZoom})`;
+      if (lightboxZoom <= 1) lightboxPanX = lightboxPanY = 0;
+      clampLightboxPan();
+      lightboxImg.style.transform = `translate(${lightboxPanX}px, ${lightboxPanY}px) scale(${lightboxZoom})`;
+      lightboxImg.style.cursor = lightboxZoom > 1 ? (panPointerId === null ? "grab" : "grabbing") : "default";
       lightboxZoomLevel.textContent = `${Math.round(lightboxZoom * 100)}%`;
       lightboxZoomOut.disabled = lightboxZoom <= 1;
       lightboxZoomIn.disabled = lightboxZoom >= 4;
     }
+
+    function clampLightboxPan() {
+      if (lightboxZoom <= 1) {
+        lightboxPanX = lightboxPanY = 0;
+        return;
+      }
+      const style = getComputedStyle(lightboxImageFrame);
+      const availableWidth = lightboxImageFrame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const availableHeight = lightboxImageFrame.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const maxX = Math.max(0, (lightboxImg.offsetWidth * lightboxZoom - availableWidth) / 2);
+      const maxY = Math.max(0, (lightboxImg.offsetHeight * lightboxZoom - availableHeight) / 2);
+      lightboxPanX = Math.max(-maxX, Math.min(maxX, lightboxPanX));
+      lightboxPanY = Math.max(-maxY, Math.min(maxY, lightboxPanY));
+    }
+
+    lightboxImageFrame.addEventListener("pointerdown", (event) => {
+      if (event.target !== lightboxImg || lightboxZoom <= 1 || !lightboxImg.naturalWidth || event.button !== 0) return;
+      event.preventDefault();
+      panPointerId = event.pointerId;
+      panStartX = event.clientX;
+      panStartY = event.clientY;
+      panOriginX = lightboxPanX;
+      panOriginY = lightboxPanY;
+      lightboxImageFrame.setPointerCapture(event.pointerId);
+      lightboxImg.style.cursor = "grabbing";
+    });
+
+    lightboxImageFrame.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== panPointerId) return;
+      lightboxPanX = panOriginX + event.clientX - panStartX;
+      lightboxPanY = panOriginY + event.clientY - panStartY;
+      clampLightboxPan();
+      lightboxImg.style.transform = `translate(${lightboxPanX}px, ${lightboxPanY}px) scale(${lightboxZoom})`;
+    });
+
+    function endLightboxPan(event) {
+      if (event.pointerId !== panPointerId) return;
+      panPointerId = null;
+      lightboxImg.style.cursor = lightboxZoom > 1 ? "grab" : "default";
+      if (lightboxImageFrame.hasPointerCapture(event.pointerId)) lightboxImageFrame.releasePointerCapture(event.pointerId);
+    }
+
+    lightboxImageFrame.addEventListener("pointerup", endLightboxPan);
+    lightboxImageFrame.addEventListener("pointercancel", endLightboxPan);
+    lightboxImageFrame.addEventListener("lostpointercapture", endLightboxPan);
 
     lightboxZoomOut.addEventListener("click", () => setLightboxZoom(lightboxZoom - 0.25));
     lightboxZoomIn.addEventListener("click", () => setLightboxZoom(lightboxZoom + 0.25));
@@ -350,6 +406,7 @@
       if (swipeX === null || currentLightboxIndex < 0) return;
       const dx = e.changedTouches[0].clientX - swipeX;
       swipeX = null;
+      if (lightboxZoom > 1) return;
       if (Math.abs(dx) >= 50) openLightbox((currentLightboxIndex + (dx < 0 ? 1 : -1) + TOTAL_CARDS) % TOTAL_CARDS);
     }, { passive: true });
 
