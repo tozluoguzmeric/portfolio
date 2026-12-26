@@ -317,25 +317,25 @@
       position: absolute;
       left: 0;
       top: 0;
-      width: 52px;
-      height: 68px;
+      width: 132px;
+      height: 173px;
       background: var(--card-bg);
-      border-radius: 2px;
+      border-radius: 4px;
       cursor: pointer;
       overflow: hidden;
       will-change: transform, opacity;
       contain: layout style paint;
       box-shadow:
-        0 0 0 1px var(--card-ring),
-        0 4px 12px rgba(0, 0, 0, 0.14);
+        0 0 0 1.5px var(--card-ring),
+        0 8px 24px rgba(0, 0, 0, 0.16);
       transition: box-shadow 260ms ease;
     }
 
     .work-card.is-focused {
       box-shadow:
-        0 0 0 1px var(--card-ring-focus),
-        0 24px 54px rgba(0, 0, 0, 0.38),
-        0 8px 18px rgba(0, 0, 0, 0.22);
+        0 0 0 1.5px var(--card-ring-focus),
+        0 28px 64px rgba(0, 0, 0, 0.4),
+        0 10px 22px rgba(0, 0, 0, 0.24);
     }
 
     /* Specular sheen — only visible on focused card (GPU opacity only) */
@@ -362,18 +362,18 @@
     .work-card::after {
       content: attr(data-meta);
       position: absolute;
-      left: 4px;
-      bottom: 4px;
-      font-size: 7.5px;
+      left: 8px;
+      bottom: 8px;
+      font-size: 11px;
       font-weight: 500;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       color: rgba(255, 255, 255, 0.94);
-      background: rgba(9, 9, 12, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 2px;
-      padding: 1px 4px;
+      background: rgba(9, 9, 12, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 3px;
+      padding: 2px 6px;
       opacity: 0;
-      transform: translateY(3px);
+      transform: translateY(4px);
       pointer-events: none;
       z-index: 3;
       transition: opacity 200ms ease, transform 200ms ease;
@@ -1360,6 +1360,7 @@
       const MAX_DPR = LOW_POWER_DEVICE ? 1 : Math.min(2, window.devicePixelRatio || 1);
       const IDLE_SCALE = 1.38;
       const HOVER_SCALE = 2.55;
+      const RENDER_RES_SCALE = HOVER_SCALE;
       const FAR_SCALE = 0.82;
       const PROX_RADIUS = 175;
       const PARALLAX = 26;
@@ -1937,8 +1938,8 @@
         h *= U;
         cardObj.w = w;
         cardObj.h = h;
-        cardObj.el.style.width = `${w.toFixed(1)}px`;
-        cardObj.el.style.height = `${h.toFixed(1)}px`;
+        cardObj.el.style.width = `${(w * RENDER_RES_SCALE).toFixed(1)}px`;
+        cardObj.el.style.height = `${(h * RENDER_RES_SCALE).toFixed(1)}px`;
       }
 
       for (let i = 0; i < TOTAL_CARDS; i++) {
@@ -2751,13 +2752,14 @@
           }
 
           const sc = Math.max(0.001, c.scale);
-          const tx = c.x - c.w * 0.5;
-          const ty = c.y - c.h * 0.5;
+          const rsc = sc / RENDER_RES_SCALE;
+          const tx = c.x - c.w * RENDER_RES_SCALE * 0.5;
+          const ty = c.y - c.h * RENDER_RES_SCALE * 0.5;
 
           if (Math.abs(c.tiltX) > 0.05 || Math.abs(c.tiltY) > 0.05) {
-            c.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) perspective(800px) rotateX(${c.tiltX.toFixed(2)}deg) rotateY(${c.tiltY.toFixed(2)}deg) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
+            c.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) perspective(800px) rotateX(${c.tiltX.toFixed(2)}deg) rotateY(${c.tiltY.toFixed(2)}deg) scale3d(${rsc.toFixed(4)},${rsc.toFixed(4)},1)`;
           } else {
-            c.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
+            c.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale3d(${rsc.toFixed(4)},${rsc.toFixed(4)},1)`;
           }
 
           // Spotlight attenuation on non-focused cards when hovering one
@@ -2786,8 +2788,10 @@
 
           // Only update specular sheen coords on the single focused card
           if (focusClass) {
-            const mx = Math.max(0, Math.min(100, ((wm.x - (c.x - c.w * 0.5)) / c.w) * 100));
-            const my = Math.max(0, Math.min(100, ((wm.y - (c.y - c.h * 0.5)) / c.h) * 100));
+            const visW = c.w * sc;
+            const visH = c.h * sc;
+            const mx = Math.max(0, Math.min(100, ((wm.x - (c.x - visW * 0.5)) / visW) * 100));
+            const my = Math.max(0, Math.min(100, ((wm.y - (c.y - visH * 0.5)) / visH) * 100));
             c.el.style.setProperty("--mx", `${mx.toFixed(1)}%`);
             c.el.style.setProperty("--my", `${my.toFixed(1)}%`);
           }
