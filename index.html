@@ -1,833 +1,1813 @@
 <!DOCTYPE html>
-<html lang="tr" class="overflow-hidden overscroll-none">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
-  <title>Oguz Meric Tozlu - Portfolio</title>
-  <meta property="og:title" content="Oguz Meric Tozlu - Portfolio" />
-  <meta name="twitter:title" content="Oguz Meric Tozlu - Portfolio" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.css" />
-  <style>
-    body, header, #loader, #theme-toggle {
-      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
-    }
+  <meta name="theme-color" content="#f7f7f5" />
+  <meta name="description" content="Oğuz Meriç Tozlu — Interactive Visual & Design Portfolio" />
+  <title>Oğuz Meriç Tozlu — Portfolio</title>
+  <meta property="og:title" content="Oğuz Meriç Tozlu — Portfolio" />
+  <meta name="twitter:title" content="Oğuz Meriç Tozlu — Portfolio" />
 
-    body {
-      background-image: repeating-linear-gradient(
-        0deg,
-        rgba(38, 38, 42, 0.035) 0 1px,
-        transparent 1px 10px
-      );
-    }
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" />
 
-    html.dark-theme body {
-      background-color: #0b0b0e;
-      color: #e4e4e7;
-      background-image: repeating-linear-gradient(
-        0deg,
-        rgba(244, 244, 245, 0.04) 0 1px,
-        transparent 1px 10px
-      );
-    }
-
-    html.dark-theme header {
-      background-color: rgba(15, 15, 18, 0.9);
-      border-color: rgba(228, 228, 231, 0.22);
-    }
-
-    html.dark-theme header h1,
-    html.dark-theme header span {
-      color: #e4e4e7;
-    }
-
-    html.dark-theme #loader {
-      background-color: #0b0b0e;
-    }
-
-    html.dark-theme #loader-title {
-      color: #f4f4f5;
-    }
-
-    html.dark-theme #loader-text {
-      color: #a1a1aa;
-    }
-
-    html.dark-theme #theme-toggle {
-      color: #e4e4e7;
-      background-color: rgba(39, 39, 42, 0.8);
-      border-color: rgba(228, 228, 231, 0.3);
-    }
-
-    #theme-toggle:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 3px;
-    }
-
-    @keyframes lightbox-spin {
-      to { transform: rotate(360deg); }
-    }
-
-    #lightbox-spinner {
-      width: 2.25rem;
-      height: 2.25rem;
-      border: 2px solid rgba(228, 228, 231, 0.24);
-      border-top-color: #e4e4e7;
-      border-radius: 50%;
-      animation: lightbox-spin 700ms linear infinite;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #lightbox-spinner { animation-duration: 1.8s; }
-    }
-  </style>
   <script>
     try {
       const savedTheme = localStorage.getItem("portfolio-theme");
       if (savedTheme === "dark") {
         document.documentElement.classList.add("dark-theme");
       }
-    } catch (error) {
-      console.warn("Could not read the saved theme preference.", error);
-    }
+    } catch {}
   </script>
-</head>
-<body class="w-full overscroll-none select-none bg-white text-[#111] font-mono">
-  <div id="scroll-spacer" class="w-full pointer-events-none"></div>
-  <canvas id="network-canvas" class="fixed inset-0 w-full h-dvh z-0 pointer-events-none"></canvas>
 
-  <header class="fixed top-[14px] max-[680px]:top-[10px] inset-x-6 max-[680px]:inset-x-4 z-[90] flex justify-between items-baseline pb-2 border-b border-[rgba(58,58,64,0.22)] bg-white/90 backdrop-blur-[2px] pointer-events-none">
-    <h1 class="text-[11px] max-[680px]:text-[10px] tracking-[0.18em] max-[680px]:tracking-[0.12em] uppercase font-semibold text-[#262629]">oğuz meriç tozlu</h1>
-    <div class="flex items-center gap-3 max-[680px]:gap-1.5 pointer-events-none">
-      <span class="text-[11px] max-[680px]:text-[8px] tracking-[0.12em] max-[680px]:tracking-[0.04em] uppercase font-semibold text-[#262629]">TOZLUOGUZMERIC@GMAIL.COM</span>
-      <button id="theme-toggle" type="button" aria-label="Koyu temaya geç" aria-pressed="false" title="Koyu temaya geç"
-              class="pointer-events-auto w-8 h-8 max-[680px]:w-7 max-[680px]:h-7 flex items-center justify-center rounded-full border border-[rgba(58,58,64,0.28)] bg-white/80 text-[#262629] text-base cursor-pointer hover:bg-[#f1f1f2]">☾</button>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --bg-surface: rgba(255, 255, 255, 0.78);
+      --bg-surface-strong: rgba(255, 255, 255, 0.92);
+      --ink: #18181b;
+      --ink-muted: #62626a;
+      --line: rgba(24, 24, 27, 0.14);
+      --line-strong: rgba(24, 24, 27, 0.28);
+      --card-bg: #0c0c0e;
+      --card-ring: rgba(24, 24, 27, 0.12);
+      --card-ring-focus: rgba(24, 24, 27, 0.42);
+      --accent: #18181b;
+      --accent-dot: #10b981;
+      --grid-line: rgba(24, 24, 27, 0.032);
+      --vignette: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(24, 24, 27, 0.055) 100%);
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html.dark-theme {
+      --bg: #09090c;
+      --bg-surface: rgba(16, 16, 20, 0.76);
+      --bg-surface-strong: rgba(18, 18, 22, 0.92);
+      --ink: #f4f4f5;
+      --ink-muted: #9898a3;
+      --line: rgba(244, 244, 245, 0.14);
+      --line-strong: rgba(244, 244, 245, 0.30);
+      --card-bg: #101014;
+      --card-ring: rgba(255, 255, 255, 0.14);
+      --card-ring-focus: rgba(255, 255, 255, 0.55);
+      --accent: #f4f4f5;
+      --accent-dot: #34d399;
+      --grid-line: rgba(244, 244, 245, 0.035);
+      --vignette: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(0, 0, 0, 0.48) 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      background-image:
+        var(--vignette),
+        repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 12px);
+      background-attachment: fixed;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    #scroll-spacer {
+      width: 100%;
+      pointer-events: none;
+    }
+
+    #network-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    .site-header {
+      position: fixed;
+      top: 14px;
+      left: 24px;
+      right: 24px;
+      z-index: 90;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: none;
+      transition: background-color 240ms ease, border-color 240ms ease;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-dot);
+      box-shadow: 0 0 8px var(--accent-dot);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .email-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .email-btn:hover {
+      background: var(--line);
+      border-color: var(--line-strong);
+    }
+
+    .email-btn.copied {
+      color: var(--accent-dot);
+      border-color: var(--accent-dot);
+    }
+
+    .icon-btn {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface-strong);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--ink);
+    }
+
+    .icon-btn:focus-visible,
+    .email-btn:focus-visible,
+    .lb-btn:focus-visible,
+    .lb-nav:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* ── Bottom HUD ─────────────────────────────────────────── */
+    .hud-footer {
+      position: fixed;
+      bottom: 14px;
+      left: 24px;
+      right: 24px;
+      z-index: 80;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-variant-numeric: tabular-nums;
+      transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease;
+    }
+
+    .hud-pill strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ── Stage & Cards ──────────────────────────────────────── */
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 1;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .work-card {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 52px;
+      height: 68px;
+      background: var(--card-bg);
+      border-radius: 2px;
+      cursor: pointer;
+      overflow: hidden;
+      will-change: transform, opacity;
+      contain: layout style paint;
+      box-shadow:
+        0 0 0 1px var(--card-ring),
+        0 4px 12px rgba(0, 0, 0, 0.14);
+      transition: box-shadow 260ms ease;
+    }
+
+    .work-card.is-focused {
+      box-shadow:
+        0 0 0 1px var(--card-ring-focus),
+        0 24px 54px rgba(0, 0, 0, 0.38),
+        0 8px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Specular sheen — only visible on focused card (GPU opacity only) */
+    .work-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.22),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .work-card.is-focused::before {
+      opacity: 1;
+    }
+
+    /* Index badge — bottom-left */
+    .work-card::after {
+      content: attr(data-meta);
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      font-size: 7.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.94);
+      background: rgba(9, 9, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+      padding: 1px 4px;
+      opacity: 0;
+      transform: translateY(3px);
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
+    .work-card.is-focused::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .work-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: var(--card-bg);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* ── Lightbox ───────────────────────────────────────────── */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 84px;
+      background: rgba(9, 9, 12, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      touch-action: none;
+      transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 220ms linear;
+    }
+
+    #lightbox.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-panel {
+      position: relative;
+      width: min(86vw, 1180px);
+      max-height: 88dvh;
+      background: #0a0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.965) translateY(8px);
+      opacity: 0;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+
+    #lightbox.is-open .lightbox-panel {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .lb-topbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      background: #111115;
+      color: #e4e4e7;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+    }
+
+    .lb-progress-bar {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 1.5px;
+      width: 0%;
+      background: #f4f4f5;
+      opacity: 0;
+      transition: opacity 220ms ease, width 260ms ease;
+    }
+
+    .lb-progress-bar.is-loading {
+      opacity: 1;
+      width: 68%;
+      animation: lb-indeterminate 1.4s ease-in-out infinite;
+    }
+
+    @keyframes lb-indeterminate {
+      0% { transform: translateX(-20%); width: 35%; }
+      50% { transform: translateX(60%); width: 55%; }
+      100% { transform: translateX(160%); width: 35%; }
+    }
+
+    .lb-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-hq-badge {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #a1a1aa;
+      transition: color 200ms ease, border-color 200ms ease;
+    }
+
+    .lb-hq-badge.is-ready {
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    #lightbox-image-frame {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: calc(88dvh - 96px);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: #08080a;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #lightbox-preview-img {
+      position: absolute;
+      max-width: calc(100% - 36px);
+      max-height: calc(88dvh - 132px);
+      object-fit: contain;
+      filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    #lightbox-preview-img.is-visible {
+      opacity: 0.72;
+    }
+
+    #lightbox-img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      max-width: 100%;
+      max-height: calc(88dvh - 132px);
+      object-fit: contain;
+      will-change: transform;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    #lightbox-img.is-loaded {
+      opacity: 1;
+    }
+
+    #lightbox-error {
+      position: absolute;
+      z-index: 2;
+      color: #a1a1aa;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .lb-bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: #111115;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+    }
+
+    .lb-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      min-width: 34px;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      background: transparent;
+      color: #e4e4e7;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+    }
+
+    .lb-btn:hover:not(:disabled) {
+      background: #f4f4f5;
+      color: #09090c;
+      border-color: #f4f4f5;
+    }
+
+    .lb-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    #lightbox-zoom-level {
+      min-width: 48px;
+      text-align: center;
+      color: #e4e4e7;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 220;
+      width: 46px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 17, 21, 0.78);
+      color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    .lb-nav:hover {
+      background: #f4f4f5;
+      color: #09090c;
+      border-color: #f4f4f5;
+    }
+
+    #lightbox-prev { left: 20px; }
+    #lightbox-next { right: 20px; }
+
+    /* ── Loader ─────────────────────────────────────────────── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #loader.is-exiting {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #loader-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease;
+    }
+
+    #loader.is-exiting #loader-title {
+      transform: translateY(-8px) scale(1.04);
+      opacity: 0;
+    }
+
+    .loader-track {
+      width: min(220px, 60vw);
+      height: 1.5px;
+      background: var(--line);
+      overflow: hidden;
+      border-radius: 999px;
+    }
+
+    #loader-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--ink);
+      transition: width 120ms linear;
+    }
+
+    #loader-text {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Mobile ─────────────────────────────────────────────── */
+    @media (max-width: 680px) {
+      .site-header {
+        top: 10px;
+        left: 12px;
+        right: 12px;
+        padding: 6px 10px;
+      }
+
+      .brand-name {
+        font-size: 10px;
+        letter-spacing: 0.11em;
+      }
+
+      .email-btn {
+        font-size: 8.5px;
+        letter-spacing: 0.04em;
+        padding: 4px 6px;
+      }
+
+      .icon-btn {
+        width: 27px;
+        height: 27px;
+        font-size: 13px;
+      }
+
+      .hud-footer {
+        bottom: 10px;
+        left: 12px;
+        right: 12px;
+        font-size: 9px;
+      }
+
+      .hud-hint {
+        display: none;
+      }
+
+      #lightbox {
+        padding: 16px 12px 72px;
+      }
+
+      .lightbox-panel {
+        width: 94vw;
+        max-height: 78dvh;
+      }
+
+      #lightbox-image-frame {
+        height: calc(78dvh - 96px);
+        padding: 10px;
+      }
+
+      #lightbox-img,
+      #lightbox-preview-img {
+        max-height: calc(78dvh - 116px);
+      }
+
+      .lb-nav {
+        top: auto;
+        bottom: 16px;
+        transform: none;
+        width: 44px;
+        height: 44px;
+      }
+
+      #lightbox-prev { left: 16px; }
+      #lightbox-next { right: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .work-card,
+      .lightbox-panel,
+      #lightbox,
+      #loader {
+        transition-duration: 80ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-spacer" aria-hidden="true"></div>
+  <canvas id="network-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <h1 class="brand-name">oğuz meriç tozlu</h1>
+    </div>
+    <div class="header-actions">
+      <button id="email-copy" class="email-btn" type="button" title="E-posta adresini kopyala" aria-label="E-posta adresini kopyala">TOZLUOGUZMERIC@GMAIL.COM</button>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Koyu temaya geç" aria-pressed="false" title="Koyu temaya geç">☾</button>
     </div>
   </header>
 
-  <main id="stage" class="fixed inset-0 w-full h-dvh z-[1] overflow-hidden touch-none"></main>
+  <main id="stage" aria-label="Portfolyo çalışmaları"></main>
 
-  <div id="lightbox" aria-hidden="true"
-       class="fixed inset-0 z-[200] flex items-center justify-center px-[84px] py-8 max-[680px]:px-4 max-[680px]:py-5 bg-[rgba(15,15,18,0.78)] backdrop-blur-[6px] opacity-0 invisible touch-none">
-    <button id="lightbox-prev" type="button" aria-label="Önceki çalışma"
-            class="fixed top-1/2 -translate-y-1/2 left-[22px] z-[220] w-12 h-16 flex items-center justify-center bg-[rgba(17,17,20,0.72)] text-[#e4e4e7] border border-white/20 text-lg cursor-pointer backdrop-blur-[4px] hover:bg-white hover:text-[#090909] hover:border-white max-[680px]:top-auto max-[680px]:bottom-[18px] max-[680px]:translate-y-0 max-[680px]:w-11 max-[680px]:h-11 max-[680px]:left-[18px]">←</button>
-    <div class="lightbox-panel relative w-[min(84vw,1120px)] max-h-[86vh] max-[680px]:w-[94vw] max-[680px]:max-h-[74dvh] bg-[#090909] border border-white/20 shadow-[0_30px_90px_rgba(0,0,0,0.55)] flex flex-col overflow-hidden" role="dialog" aria-modal="true">
-      <div class="flex items-center justify-between gap-4 px-3.5 py-2.5 bg-[#111114] text-[#e4e4e7] text-[11px] tracking-[0.14em] border-b border-white/10 shrink-0">
-        <span id="lightbox-title">WORK // 01 / 47</span>
-        <button id="lightbox-close" type="button" class="bg-transparent text-[#e4e4e7] border border-white/20 px-2.5 py-1 text-[11px] cursor-pointer hover:bg-white hover:text-[#090909]">×</button>
-      </div>
-      <div id="lightbox-image-frame" class="relative flex w-full h-[calc(86vh-94px)] items-center justify-center p-[18px] max-[680px]:h-[calc(74dvh-94px)] max-[680px]:p-2 bg-[#090909] overflow-hidden touch-none">
-        <img id="lightbox-img" src="" alt="" decoding="async" class="block max-w-full max-h-[calc(86vh-94px)] max-[680px]:max-h-[calc(74dvh-94px)] object-contain will-change-transform" />
-        <div id="lightbox-loading" class="absolute inset-0 flex items-center justify-center gap-3 bg-[#090909]" role="status" aria-live="polite">
-          <span id="lightbox-spinner" aria-hidden="true"></span>
-          <span id="lightbox-loading-text" class="sr-only">Görsel yükleniyor</span>
+  <footer class="hud-footer" aria-hidden="true">
+    <div class="hud-pill">
+      <span id="hud-label">ARCHIVE</span>
+      <strong id="hud-count">47 WORKS</strong>
+    </div>
+    <div class="hud-pill hud-hint">HOVER TO EXPLORE · CLICK TO INSPECT</div>
+  </footer>
+
+  <div id="lightbox" aria-hidden="true">
+    <button id="lightbox-prev" class="lb-nav" type="button" aria-label="Önceki çalışma">←</button>
+    <div class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+      <div class="lb-topbar">
+        <div class="lb-meta">
+          <span id="lightbox-title">WORK // 01 / 47</span>
+          <span id="lightbox-hq-badge" class="lb-hq-badge">HD</span>
         </div>
+        <button id="lightbox-close" class="lb-btn" type="button" aria-label="Kapat">×</button>
+        <div id="lightbox-progress" class="lb-progress-bar" aria-hidden="true"></div>
       </div>
-      <div class="flex items-center justify-center gap-2 px-3 py-2 bg-[#111114] border-t border-white/10 shrink-0">
-        <button id="lightbox-zoom-out" type="button" aria-label="Uzaklaştır" title="Uzaklaştır" disabled
-                class="w-9 h-8 flex items-center justify-center border border-white/20 text-[#e4e4e7] text-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white hover:text-[#090909]">−</button>
-        <span id="lightbox-zoom-level" class="min-w-12 text-center text-[#e4e4e7] text-[10px] tracking-[0.08em]">100%</span>
-        <button id="lightbox-zoom-in" type="button" aria-label="Yakınlaştır" title="Yakınlaştır" disabled
-                class="w-9 h-8 flex items-center justify-center border border-white/20 text-[#e4e4e7] text-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white hover:text-[#090909]">+</button>
-        <a id="lightbox-open-new" href="#" target="_blank" rel="noopener noreferrer"
-           class="ml-2 px-3 py-2 border border-white/20 text-[#e4e4e7] text-[10px] tracking-[0.08em] uppercase hover:bg-white hover:text-[#090909]">↗ Yeni sekmede aç</a>
+      <div id="lightbox-image-frame">
+        <img id="lightbox-preview-img" src="" alt="" aria-hidden="true" />
+        <img id="lightbox-img" src="" alt="" decoding="async" />
+        <span id="lightbox-error" hidden>Görsel yüklenemedi</span>
+      </div>
+      <div class="lb-bottombar">
+        <button id="lightbox-zoom-out" class="lb-btn" type="button" aria-label="Uzaklaştır" title="Uzaklaştır" disabled>−</button>
+        <span id="lightbox-zoom-level" title="Sıfırlamak için tıkla">100%</span>
+        <button id="lightbox-zoom-in" class="lb-btn" type="button" aria-label="Yakınlaştır" title="Yakınlaştır" disabled>+</button>
+        <a id="lightbox-open-new" class="lb-btn" href="#" target="_blank" rel="noopener noreferrer">↗ Yeni sekmede aç</a>
       </div>
     </div>
-    <button id="lightbox-next" type="button" aria-label="Sonraki çalışma"
-            class="fixed top-1/2 -translate-y-1/2 right-[22px] z-[220] w-12 h-16 flex items-center justify-center bg-[rgba(17,17,20,0.72)] text-[#e4e4e7] border border-white/20 text-lg cursor-pointer backdrop-blur-[4px] hover:bg-white hover:text-[#090909] hover:border-white max-[680px]:top-auto max-[680px]:bottom-[18px] max-[680px]:translate-y-0 max-[680px]:w-11 max-[680px]:h-11 max-[680px]:right-[18px]">→</button>
+    <button id="lightbox-next" class="lb-nav" type="button" aria-label="Sonraki çalışma">→</button>
   </div>
 
-  <div id="loader" class="fixed inset-0 z-[300] bg-white flex flex-col items-center justify-center gap-2.5">
-    <div id="loader-title" class="text-[13px] tracking-[0.22em] uppercase font-semibold text-[#262629] will-change-transform">OĞUZ MERİÇ TOZLU · PORTFOLIO</div>
-    <div id="loader-text" class="text-[10px] tracking-[0.12em] text-[#66666b]">00 / 47 — 0%</div>
+  <div id="loader" role="status" aria-live="polite">
+    <div id="loader-title">OĞUZ MERİÇ TOZLU · PORTFOLIO</div>
+    <div class="loader-track"><div id="loader-bar"></div></div>
+    <div id="loader-text">00 / 47 — 0%</div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
   <script>
-    const TOTAL_CARDS = 47;
-    const BASE_AREA = 52 * 68;
-    const MIN_SIDE = 34;
-    const MAX_SIDE = 88;
-    const LOW_POWER_DEVICE =
-      (navigator.hardwareConcurrency || 8) <= 4 ||
-      (navigator.deviceMemory || 8) <= 4 ||
-      navigator.connection?.saveData === true;
-    const MAX_DPR = LOW_POWER_DEVICE ? 1 : 1.5;
-    const IDLE_SCALE = 1.38;
-    const HOVER_SCALE = 2.5;
-    const FAR_SCALE = 0.8;
-    const PROX_RADIUS = 170;
-    const PARALLAX = 26;
+    (() => {
+      "use strict";
 
-    const stage = document.getElementById("stage");
-    const canvas = document.getElementById("network-canvas");
-    const ctx = canvas.getContext("2d");
+      const TOTAL_CARDS = 47;
+      const BASE_AREA = 52 * 68;
+      const MIN_SIDE = 34;
+      const MAX_SIDE = 88;
+      const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const LOW_POWER_DEVICE =
+        REDUCED_MOTION ||
+        (navigator.hardwareConcurrency || 8) <= 4 ||
+        (navigator.deviceMemory || 8) <= 4 ||
+        navigator.connection?.saveData === true;
+      const MAX_DPR = LOW_POWER_DEVICE ? 1 : Math.min(2, window.devicePixelRatio || 1);
+      const IDLE_SCALE = 1.38;
+      const HOVER_SCALE = 2.55;
+      const FAR_SCALE = 0.82;
+      const PROX_RADIUS = 175;
+      const PARALLAX = 26;
+      const GAP = 6;
+      const REACH = 72;
+      const STICKY = 28;
+      const MIN_LOADER_DURATION = REDUCED_MOTION ? 150 : 650;
 
-    const lightbox = document.getElementById("lightbox");
-    const lightboxPanel = lightbox.querySelector(".lightbox-panel");
-    const lightboxImageFrame = document.getElementById("lightbox-image-frame");
-    const lightboxImg = document.getElementById("lightbox-img");
-    const lightboxLoading = document.getElementById("lightbox-loading");
-    const lightboxSpinner = document.getElementById("lightbox-spinner");
-    const lightboxLoadingText = document.getElementById("lightbox-loading-text");
-    const lightboxZoomOut = document.getElementById("lightbox-zoom-out");
-    const lightboxZoomIn = document.getElementById("lightbox-zoom-in");
-    const lightboxZoomLevel = document.getElementById("lightbox-zoom-level");
-    const lightboxOpenNew = document.getElementById("lightbox-open-new");
-    const lightboxTitle = document.getElementById("lightbox-title");
-    const lightboxClose = document.getElementById("lightbox-close");
-    const lightboxPrev = document.getElementById("lightbox-prev");
-    const lightboxNext = document.getElementById("lightbox-next");
-    const themeToggle = document.getElementById("theme-toggle");
-    let isDarkMode = document.documentElement.classList.contains("dark-theme");
+      const FULL_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `images/${String(i + 1).padStart(2, "0")}.webp`);
+      const PREVIEW_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `preview/${String(i + 1).padStart(2, "0")}.webp`);
 
-    function applyTheme(dark, persist = true) {
-      isDarkMode = dark;
-      document.documentElement.classList.toggle("dark-theme", dark);
-      const label = dark ? "Açık temaya geç" : "Koyu temaya geç";
-      themeToggle.textContent = dark ? "☀" : "☾";
-      themeToggle.setAttribute("aria-label", label);
-      themeToggle.setAttribute("title", label);
-      themeToggle.setAttribute("aria-pressed", String(dark));
-      document.querySelector('meta[name="theme-color"]').content = dark ? "#0b0b0e" : "#ffffff";
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("network-canvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      const spacer = document.getElementById("scroll-spacer");
+      const hudLabel = document.getElementById("hud-label");
+      const hudCount = document.getElementById("hud-count");
+      const emailBtn = document.getElementById("email-copy");
+      const themeToggle = document.getElementById("theme-toggle");
 
-      if (persist) {
-        try {
-          localStorage.setItem("portfolio-theme", dark ? "dark" : "light");
-        } catch (error) {
-          console.warn("Could not save the theme preference.", error);
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImageFrame = document.getElementById("lightbox-image-frame");
+      const lightboxPreviewImg = document.getElementById("lightbox-preview-img");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxError = document.getElementById("lightbox-error");
+      const lightboxProgress = document.getElementById("lightbox-progress");
+      const lightboxHqBadge = document.getElementById("lightbox-hq-badge");
+      const lightboxZoomOut = document.getElementById("lightbox-zoom-out");
+      const lightboxZoomIn = document.getElementById("lightbox-zoom-in");
+      const lightboxZoomLevel = document.getElementById("lightbox-zoom-level");
+      const lightboxOpenNew = document.getElementById("lightbox-open-new");
+      const lightboxTitle = document.getElementById("lightbox-title");
+      const lightboxClose = document.getElementById("lightbox-close");
+      const lightboxPrev = document.getElementById("lightbox-prev");
+      const lightboxNext = document.getElementById("lightbox-next");
+
+      const loaderEl = document.getElementById("loader");
+      const loaderBar = document.getElementById("loader-bar");
+      const loaderText = document.getElementById("loader-text");
+
+      /* ── Theme & Copy Email ─────────────────────────────── */
+      let isDarkMode = document.documentElement.classList.contains("dark-theme");
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      function applyTheme(dark, persist = true) {
+        isDarkMode = dark;
+        document.documentElement.classList.toggle("dark-theme", dark);
+        const label = dark ? "Açık temaya geç" : "Koyu temaya geç";
+        themeToggle.textContent = dark ? "☀" : "☾";
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.setAttribute("title", label);
+        themeToggle.setAttribute("aria-pressed", String(dark));
+        if (themeMeta) themeMeta.content = dark ? "#09090c" : "#f7f7f5";
+        if (persist) {
+          try { localStorage.setItem("portfolio-theme", dark ? "dark" : "light"); } catch {}
         }
       }
-    }
 
-    applyTheme(isDarkMode, false);
-    themeToggle.addEventListener("click", () => applyTheme(!isDarkMode));
+      applyTheme(isDarkMode, false);
+      themeToggle.addEventListener("click", () => applyTheme(!isDarkMode));
 
-    const FULL_DIR = "images";
-    const PREVIEW_DIR = "preview";
-    const FULL_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${FULL_DIR}/${String(i + 1).padStart(2, "0")}.webp`);
-    const PREVIEW_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `${PREVIEW_DIR}/${String(i + 1).padStart(2, "0")}.webp`);
-
-    const cards = [];
-    const fullImageCache = new Map();
-    let currentLightboxIndex = -1;
-    let lightboxToken = 0;
-    let lightboxZoom = 1;
-    let lightboxPanX = 0;
-    let lightboxPanY = 0;
-    let panPointerId = null;
-    let panStartX = 0;
-    let panStartY = 0;
-    let panOriginX = 0;
-    let panOriginY = 0;
-
-    function setLightboxZoom(zoom) {
-      lightboxZoom = Math.max(1, Math.min(4, zoom));
-      if (lightboxZoom <= 1) lightboxPanX = lightboxPanY = 0;
-      clampLightboxPan();
-      lightboxImg.style.transform = `translate(${lightboxPanX}px, ${lightboxPanY}px) scale(${lightboxZoom})`;
-      lightboxImg.style.cursor = lightboxZoom > 1 ? (panPointerId === null ? "grab" : "grabbing") : "default";
-      lightboxZoomLevel.textContent = `${Math.round(lightboxZoom * 100)}%`;
-      lightboxZoomOut.disabled = lightboxZoom <= 1;
-      lightboxZoomIn.disabled = lightboxZoom >= 4;
-    }
-
-    function clampLightboxPan() {
-      if (lightboxZoom <= 1) {
-        lightboxPanX = lightboxPanY = 0;
-        return;
-      }
-      const style = getComputedStyle(lightboxImageFrame);
-      const availableWidth = lightboxImageFrame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const availableHeight = lightboxImageFrame.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      const maxX = Math.max(0, (lightboxImg.offsetWidth * lightboxZoom - availableWidth) / 2);
-      const maxY = Math.max(0, (lightboxImg.offsetHeight * lightboxZoom - availableHeight) / 2);
-      lightboxPanX = Math.max(-maxX, Math.min(maxX, lightboxPanX));
-      lightboxPanY = Math.max(-maxY, Math.min(maxY, lightboxPanY));
-    }
-
-    lightboxImageFrame.addEventListener("pointerdown", (event) => {
-      if (event.target !== lightboxImg || lightboxZoom <= 1 || !lightboxImg.naturalWidth || event.button !== 0) return;
-      event.preventDefault();
-      panPointerId = event.pointerId;
-      panStartX = event.clientX;
-      panStartY = event.clientY;
-      panOriginX = lightboxPanX;
-      panOriginY = lightboxPanY;
-      lightboxImageFrame.setPointerCapture(event.pointerId);
-      lightboxImg.style.cursor = "grabbing";
-    });
-
-    lightboxImageFrame.addEventListener("pointermove", (event) => {
-      if (event.pointerId !== panPointerId) return;
-      lightboxPanX = panOriginX + event.clientX - panStartX;
-      lightboxPanY = panOriginY + event.clientY - panStartY;
-      clampLightboxPan();
-      lightboxImg.style.transform = `translate(${lightboxPanX}px, ${lightboxPanY}px) scale(${lightboxZoom})`;
-    });
-
-    function endLightboxPan(event) {
-      if (event.pointerId !== panPointerId) return;
-      panPointerId = null;
-      lightboxImg.style.cursor = lightboxZoom > 1 ? "grab" : "default";
-      if (lightboxImageFrame.hasPointerCapture(event.pointerId)) lightboxImageFrame.releasePointerCapture(event.pointerId);
-    }
-
-    lightboxImageFrame.addEventListener("pointerup", endLightboxPan);
-    lightboxImageFrame.addEventListener("pointercancel", endLightboxPan);
-    lightboxImageFrame.addEventListener("lostpointercapture", endLightboxPan);
-
-    lightboxZoomOut.addEventListener("click", () => setLightboxZoom(lightboxZoom - 0.25));
-    lightboxZoomIn.addEventListener("click", () => setLightboxZoom(lightboxZoom + 0.25));
-
-    function updateLightboxTitle(index) {
-      const num = String(index + 1).padStart(2, "0");
-      lightboxTitle.textContent = `WORK // ${num} / ${TOTAL_CARDS}`;
-    }
-
-    function loadFullReady(index) {
-      const i = (index + TOTAL_CARDS) % TOTAL_CARDS;
-      if (fullImageCache.has(i)) return fullImageCache.get(i);
-      const promise = new Promise((resolve) => {
-        const im = new Image();
-        im.decoding = "async";
-        im.onload = () => {
-          (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => resolve(FULL_IMAGES[i]));
-        };
-        im.onerror = () => resolve(PREVIEW_IMAGES[i]);
-        im.src = FULL_IMAGES[i];
-      });
-      fullImageCache.set(i, promise);
-      return promise;
-    }
-
-    function openLightbox(index) {
-      if (index < 0 || index >= TOTAL_CARDS) return;
-      const wasOpen = currentLightboxIndex >= 0;
-      currentLightboxIndex = index;
-      const num = String(index + 1).padStart(2, "0");
-      const token = ++lightboxToken;
-
-      updateLightboxTitle(index);
-      setLightboxZoom(1);
-      lightboxOpenNew.href = FULL_IMAGES[index];
-      lightboxZoomOut.disabled = true;
-      lightboxZoomIn.disabled = true;
-      lightboxImg.alt = `Çalışma ${num}`;
-      gsap.killTweensOf(lightboxImg);
-      lightboxImg.onload = null;
-      lightboxImg.onerror = null;
-      lightboxImg.removeAttribute("src");
-      lightboxImg.style.visibility = "hidden";
-      gsap.set(lightboxImg, { opacity: 0 });
-      lightboxLoading.hidden = false;
-      lightboxSpinner.hidden = false;
-      lightboxLoadingText.classList.add("sr-only");
-      lightboxLoadingText.textContent = "Görsel yükleniyor";
-
-      loadFullReady(index).then((resolved) => {
-        if (token !== lightboxToken || currentLightboxIndex !== index) return;
-        lightboxImg.onload = () => {
-          if (token !== lightboxToken || currentLightboxIndex !== index) return;
-          lightboxLoading.hidden = true;
-          lightboxImg.style.visibility = "visible";
-          lightboxZoomOut.disabled = lightboxZoom <= 1;
-          lightboxZoomIn.disabled = lightboxZoom >= 4;
-          gsap.to(lightboxImg, { opacity: 1, duration: 0.16, ease: "power2.out" });
-        };
-        lightboxImg.onerror = () => {
-          if (token !== lightboxToken || currentLightboxIndex !== index) return;
-          lightboxSpinner.hidden = true;
-          lightboxLoadingText.classList.remove("sr-only");
-          lightboxLoadingText.textContent = "Görsel yüklenemedi";
-        };
-        lightboxImg.src = resolved;
-        if (lightboxImg.complete && lightboxImg.naturalWidth > 0) lightboxImg.onload();
-      });
-
-      if (!wasOpen) {
-        setScrollMode();
-        lightbox.style.visibility = "visible";
-        lightbox.setAttribute("aria-hidden", "false");
-        gsap.killTweensOf([lightbox, lightboxPanel]);
-        gsap.fromTo(lightbox, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" });
-        gsap.fromTo(lightboxPanel, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: "power2.out" });
-      }
-    }
-
-    function closeLightbox() {
-      if (currentLightboxIndex < 0) return;
-      currentLightboxIndex = -1;
-      lightboxToken++;
-      setScrollMode();
-      lightbox.setAttribute("aria-hidden", "true");
-      gsap.killTweensOf([lightbox, lightboxPanel]);
-      gsap.to(lightbox, { opacity: 0, duration: 0.2, ease: "power2.in", onComplete: () => { lightbox.style.visibility = "hidden"; } });
-    }
-
-    lightboxClose.addEventListener("click", closeLightbox);
-    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
-    lightboxPrev.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS));
-    lightboxNext.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS));
-
-    window.addEventListener("keydown", (e) => {
-      if (currentLightboxIndex < 0) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS);
-      if (e.key === "ArrowRight") openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS);
-    });
-
-    let viewW = window.innerWidth;
-    let viewH = window.innerHeight;
-    let U = 1;
-    let HEADER_H = 54;
-    let isMobile = false;
-    let worldH = window.innerHeight;
-    let scrollY = 0;
-    let lastScrollY = 0;
-    let touchHold = false;
-    let introStarted = false;
-    const lensAuto = window.matchMedia("(pointer: coarse)").matches;
-    const wm = { x: 0, y: 0 };
-    const spacer = document.getElementById("scroll-spacer");
-
-    const lenis = new Lenis({ autoRaf: false, lerp: 0.09, smoothWheel: true, syncTouch: true, syncTouchLerp: 0.1 });
-    function setScrollMode() {
-      const on = isMobile && currentLightboxIndex < 0;
-      document.documentElement.style.overflowY = on ? "auto" : "hidden";
-      if (on) lenis.start(); else lenis.stop();
-    }
-
-    let swipeX = null;
-    lightbox.addEventListener("touchstart", (e) => { swipeX = e.touches[0].clientX; }, { passive: true });
-    lightbox.addEventListener("touchend", (e) => {
-      if (swipeX === null || currentLightboxIndex < 0) return;
-      const dx = e.changedTouches[0].clientX - swipeX;
-      swipeX = null;
-      if (lightboxZoom > 1) return;
-      if (Math.abs(dx) >= 50) openLightbox((currentLightboxIndex + (dx < 0 ? 1 : -1) + TOTAL_CARDS) % TOTAL_CARDS);
-    }, { passive: true });
-
-    function applyCardDimensions(cardObj, ratio) {
-      cardObj.ratio = ratio || cardObj.ratio || 0.75;
-      const safeRatio = Math.max(0.35, Math.min(2.8, cardObj.ratio));
-      let w = Math.sqrt(BASE_AREA * safeRatio);
-      let h = w / safeRatio;
-      if (w > MAX_SIDE) { w = MAX_SIDE; h = w / safeRatio; }
-      if (h > MAX_SIDE) { h = MAX_SIDE; w = h * safeRatio; }
-      if (w < MIN_SIDE) { w = MIN_SIDE; h = w / safeRatio; }
-      if (h < MIN_SIDE) { h = MIN_SIDE; w = h * safeRatio; }
-      w *= U; h *= U;
-      cardObj.w = w; cardObj.h = h;
-      cardObj.el.style.width = `${w}px`;
-      cardObj.el.style.height = `${h}px`;
-    }
-
-    let AREA = { x0: 0.06, x1: 0.94, y0: 0.16, y1: 0.90 };
-    let GRID_COLS = 9, GRID_ROWS = 6;
-    const seeded = (n) => { const x = Math.sin(n * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); };
-
-    function computeLayout() {
-      isMobile = viewW < 680;
-      HEADER_H = isMobile ? 44 : 54;
-      const mx = isMobile ? 26 : viewW * 0.06;
-      const top = isMobile ? HEADER_H + 34 : viewH * 0.16;
-      const bottom = isMobile ? 48 : viewH * 0.10;
-      const aw = viewW - mx * 2;
-      if (isMobile) {
-        const CELL_H = 128;
-        GRID_COLS = Math.max(3, Math.round(aw / 125));
-        GRID_ROWS = Math.ceil(TOTAL_CARDS / GRID_COLS);
-        worldH = top + GRID_ROWS * CELL_H + bottom;
-        U = Math.max(0.5, Math.min(1.15, Math.min((aw / GRID_COLS) / 130, CELL_H / 105)));
-      } else {
-        const ah = viewH - top - bottom;
-        GRID_COLS = Math.max(3, Math.ceil(Math.sqrt(TOTAL_CARDS * aw / ah)));
-        GRID_ROWS = Math.ceil(TOTAL_CARDS / GRID_COLS);
-        worldH = viewH;
-        U = Math.max(0.5, Math.min(1.15, Math.min((aw / GRID_COLS) / 130, (ah / GRID_ROWS) / 105)));
-      }
-      AREA = { x0: mx / viewW, x1: 1 - mx / viewW, y0: top / worldH, y1: 1 - bottom / worldH };
-    }
-
-    function generateAnchors() {
-      computeLayout();
-      const cells = [];
-      for (let r = 0; r < GRID_ROWS; r++) for (let c = 0; c < GRID_COLS; c++) cells.push({ r, c, k: seeded((r * GRID_COLS + c) * 31 + 7) });
-      const drop = new Set(cells.slice().sort((p, q) => p.k - q.k).slice(0, cells.length - TOTAL_CARDS).map((o) => o.r * GRID_COLS + o.c));
-      const cw = (AREA.x1 - AREA.x0) / GRID_COLS;
-      const ch = (AREA.y1 - AREA.y0) / GRID_ROWS;
-      const anchors = [];
-      let id = 0;
-      cells.forEach(({ r, c }) => {
-        if (drop.has(r * GRID_COLS + c)) return;
-        anchors.push({
-          baseX: AREA.x0 + (c + 0.5) * cw + (seeded(id * 3 + 1) - 0.5) * cw * 0.55,
-          baseY: AREA.y0 + (r + 0.5) * ch + (seeded(id * 5 + 2) - 0.5) * ch * 0.55,
-          depth: 0.4 + seeded(id * 19 + 8) * 0.9,
-          driftPhase: seeded(id * 7 + 3) * Math.PI * 2,
-          driftAmpX: 1.6 + seeded(id * 11 + 4) * 2.4,
-          driftAmpY: 1.8 + seeded(id * 13 + 5) * 2.6,
-          driftSpeed: 0.00038 + seeded(id * 17 + 6) * 0.00035
-        });
-        id++;
-      });
-      return anchors;
-    }
-
-    let ANCHORS = generateAnchors();
-
-    for (let i = 0; i < TOTAL_CARDS; i++) {
-      const el = document.createElement("div");
-      el.className = [
-        "work-card fixed left-0 top-0 w-[52px] h-[68px] bg-[#090909] rounded-[1px]",
-        "cursor-pointer overflow-hidden will-change-transform shadow-[0_4px_12px_rgba(0,0,0,0.13)]",
-        "before:content-[''] before:absolute before:inset-0 before:pointer-events-none before:z-[2]",
-        "before:bg-[radial-gradient(circle_at_var(--mx,50%)_var(--my,50%),rgba(255,255,255,0.18),transparent_65%)]",
-        "before:opacity-[var(--glow,0)]",
-        "after:content-[attr(data-meta)] after:absolute after:left-1 after:bottom-[3px] after:text-[7.5px]",
-        "after:tracking-[0.08em] after:text-white/90 after:bg-black/55 after:px-[3px] after:py-px",
-        "after:opacity-[var(--label-op,0)] after:pointer-events-none after:z-[3]"
-      ].join(" ");
-      const idxLabel = String(i + 1).padStart(2, "0");
-      el.dataset.index = idxLabel;
-      el.dataset.meta = idxLabel;
-
-      const img = document.createElement("img");
-      img.className = "block w-full h-full object-contain bg-[#090909] select-none";
-      img.alt = `Çalışma ${idxLabel}`;
-      img.loading = "eager";
-      img.decoding = "async";
-      img.draggable = false;
-
-      gsap.set(el, { transformPerspective: 800, transformOrigin: "50% 50%", xPercent: -50, yPercent: -50 });
-
-      const cardObj = {
-        el, img, index: i, anchor: ANCHORS[i],
-        x: 0, y: 0, w: 52, h: 68,
-        intro: 0, hover: 0, hovered: false, reveal: 0, revealed: false,
-        sx: null, sy: null, prox: 0, tiltX: 0, tiltY: 0, px: 0, py: 0, act: 0, scale: IDLE_SCALE,
-        set: {
-          x: gsap.quickSetter(el, "x", "px"),
-          y: gsap.quickSetter(el, "y", "px"),
-          scaleX: gsap.quickSetter(el, "scaleX"),
-          scaleY: gsap.quickSetter(el, "scaleY"),
-          rotationX: gsap.quickSetter(el, "rotationX", "deg"),
-          rotationY: gsap.quickSetter(el, "rotationY", "deg"),
-          opacity: gsap.quickSetter(el, "opacity")
-        }
-      };
-      cardObj.proxTo = gsap.quickTo(cardObj, "prox", { duration: 0.3, ease: "power3.out" });
-      cardObj.pxTo = gsap.quickTo(cardObj, "px", { duration: 0.9, ease: "power3.out" });
-      cardObj.pyTo = gsap.quickTo(cardObj, "py", { duration: 0.9, ease: "power3.out" });
-      cardObj.actTo = gsap.quickTo(cardObj, "act", { duration: 0.6, ease: "power2.out" });
-      cardObj.tiltXTo = gsap.quickTo(cardObj, "tiltX", { duration: 0.35, ease: "power2.out" });
-      cardObj.tiltYTo = gsap.quickTo(cardObj, "tiltY", { duration: 0.35, ease: "power2.out" });
-
-      img.addEventListener("load", async () => {
+      let copyTimer = null;
+      const EMAIL_TEXT = "TOZLUOGUZMERIC@GMAIL.COM";
+      emailBtn.addEventListener("click", async () => {
         try {
-          if (img.decode) await img.decode();
-          if (img.naturalWidth && img.naturalHeight) applyCardDimensions(cardObj, img.naturalWidth / img.naturalHeight);
-          onCardImageSettled(cardObj);
+          await navigator.clipboard.writeText(EMAIL_TEXT.toLowerCase());
+          emailBtn.textContent = "KOPYALANDI ✓";
+          emailBtn.classList.add("copied");
         } catch {
-          failedPreviews.add(idxLabel);
-          paintLoader();
+          window.location.href = `mailto:${EMAIL_TEXT.toLowerCase()}`;
+          return;
         }
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          emailBtn.textContent = EMAIL_TEXT;
+          emailBtn.classList.remove("copied");
+        }, 1600);
       });
-      img.addEventListener("error", () => {
-        failedPreviews.add(idxLabel);
-        paintLoader();
-      }, { once: true });
 
-      applyCardDimensions(cardObj, 0.76);
-      el.appendChild(img);
-      img.src = PREVIEW_IMAGES[i];
-      stage.appendChild(el);
-      cards.push(cardObj);
-    }
+      /* ── Math & Easing Helpers ──────────────────────────── */
+      const damp = (cur, target, lambda, dt) => cur + (target - cur) * (1 - Math.exp(-lambda * dt));
+      const seeded = (n) => {
+        const x = Math.sin(n * 12.9898 + 4.1414) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      const easeOutBack = (t) => {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        const c1 = 1.45;
+        const c3 = c1 + 1;
+        const p = t - 1;
+        return 1 + c3 * p * p * p + c1 * p * p;
+      };
 
-    function startIntro() {
-      introStarted = true;
-      cards.forEach((c) => {
-        const sy = c.y - scrollY;
-        if (sy > -140 && sy < viewH + 100) { c.reveal = 1; c.revealed = true; }
-      });
-      gsap.to(cards, { intro: 1, duration: 0.8, stagger: { amount: 0.45, from: "center" }, ease: "back.out(1.4)" });
-    }
+      /* ── Viewport & Layout ──────────────────────────────── */
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let U = 1;
+      let HEADER_H = 62;
+      let isMobile = false;
+      let worldH = viewH;
+      let scrollY = 0;
+      let lastScrollY = 0;
+      let touchHold = false;
+      let introStarted = false;
+      let introStartTime = 0;
+      const lensAuto = window.matchMedia("(pointer: coarse)").matches;
+      const wm = { x: 0, y: 0 };
+      const mouse = { x: -9999, y: -9999, active: false };
+      let cursorVisX = -9999;
+      let cursorVisY = -9999;
 
-    const loaderEl = document.getElementById("loader");
-    const loaderTitle = document.getElementById("loader-title");
-    const loaderText = document.getElementById("loader-text");
-    const progress = { p: 0 };
-    const loaderStartTime = performance.now();
-    const MIN_LOADER_DURATION = 3000;
-    const failedPreviews = new Set();
-    let loadedCount = 0;
-    let loaderFinished = false;
-    let loaderFinishTimer = null;
+      let AREA = { x0: 0.06, x1: 0.94, y0: 0.15, y1: 0.88 };
+      let GRID_COLS = 9;
+      let GRID_ROWS = 6;
 
-    function paintLoader() {
-      const failures = failedPreviews.size ? ` — HATA: ${Array.from(failedPreviews).join(", ")}` : "";
-      loaderText.textContent = `${String(loadedCount).padStart(2, "0")} / ${TOTAL_CARDS} — ${Math.round(progress.p * 100)}%${failures}`;
-    }
-
-    function finishLoader() {
-      if (loaderFinished || loadedCount < TOTAL_CARDS) return;
-      const remaining = MIN_LOADER_DURATION - (performance.now() - loaderStartTime);
-      if (remaining > 0) {
-        if (loaderFinishTimer === null) loaderFinishTimer = setTimeout(finishLoader, remaining);
-        return;
-      }
-      loaderFinished = true;
-      clearInterval(loaderProgressTimer);
-      gsap.to(progress, {
-        p: 1, duration: 0.2, ease: "power2.out", onUpdate: paintLoader,
-        onComplete: () => {
-          gsap.to([loaderTitle, loaderText], { scale: 2.6, filter: "blur(16px)", opacity: 0, duration: 0.65, ease: "power3.in" });
-          gsap.to(loaderEl, { opacity: 0, duration: 0.25, delay: 0.4, ease: "power2.out", onStart: startIntro, onComplete: () => loaderEl.remove() });
+      function computeLayout() {
+        isMobile = viewW < 680;
+        HEADER_H = isMobile ? 54 : 68;
+        const mx = isMobile ? 24 : viewW * 0.06;
+        const top = isMobile ? HEADER_H + 30 : Math.max(HEADER_H + 26, viewH * 0.15);
+        const bottom = isMobile ? 64 : Math.max(56, viewH * 0.11);
+        const aw = viewW - mx * 2;
+        if (isMobile) {
+          const CELL_H = 128;
+          GRID_COLS = Math.max(3, Math.round(aw / 125));
+          GRID_ROWS = Math.ceil(TOTAL_CARDS / GRID_COLS);
+          worldH = top + GRID_ROWS * CELL_H + bottom;
+          U = Math.max(0.5, Math.min(1.15, Math.min((aw / GRID_COLS) / 130, CELL_H / 105)));
+        } else {
+          const ah = viewH - top - bottom;
+          GRID_COLS = Math.max(3, Math.ceil(Math.sqrt((TOTAL_CARDS * aw) / ah)));
+          GRID_ROWS = Math.ceil(TOTAL_CARDS / GRID_COLS);
+          worldH = viewH;
+          U = Math.max(0.5, Math.min(1.15, Math.min((aw / GRID_COLS) / 130, (ah / GRID_ROWS) / 105)));
         }
-      });
-    }
-
-    function onCardImageSettled(cardObj) {
-      if (cardObj.previewSettled) return;
-      cardObj.previewSettled = true;
-      loadedCount++;
-      paintLoader();
-      finishLoader();
-    }
-
-    function updateLoaderProgress() {
-      if (loaderFinished) return;
-      const loadProgress = loadedCount / TOTAL_CARDS;
-      const timeProgress = Math.min(1, (performance.now() - loaderStartTime) / MIN_LOADER_DURATION);
-      const nextProgress = Math.min(loadProgress, timeProgress);
-      if (nextProgress > progress.p) {
-        gsap.to(progress, { p: nextProgress, duration: 0.08, ease: "none", overwrite: true, onUpdate: paintLoader });
+        AREA = { x0: mx / viewW, x1: 1 - mx / viewW, y0: top / worldH, y1: 1 - bottom / worldH };
       }
-      finishLoader();
-    }
 
-    const loaderProgressTimer = setInterval(updateLoaderProgress, 50);
-
-    stage.addEventListener("click", () => { if (hoverIdx >= 0 && currentLightboxIndex < 0) openLightbox(hoverIdx); });
-
-    const EDGES = [];
-    const TRIANGLES = [];
-    function buildMesh() {
-      EDGES.length = 0; TRIANGLES.length = 0;
-      const edgeSet = new Set();
-      const adj = Array.from({ length: TOTAL_CARDS }, () => new Set());
-      for (let i = 0; i < TOTAL_CARDS; i++) {
-        const list = [];
-        for (let j = 0; j < TOTAL_CARDS; j++) {
-          if (i === j) continue;
-          list.push({ j, d: Math.hypot((ANCHORS[i].baseX - ANCHORS[j].baseX) * viewW, (ANCHORS[i].baseY - ANCHORS[j].baseY) * worldH) });
-        }
-        list.sort((a, b) => a.d - b.d);
-        for (let k = 0; k < 4; k++) {
-          const a = Math.min(i, list[k].j), b = Math.max(i, list[k].j), key = `${a}-${b}`;
-          if (!edgeSet.has(key)) { edgeSet.add(key); EDGES.push([a, b]); adj[a].add(b); adj[b].add(a); }
-        }
-      }
-      for (let i = 0; i < TOTAL_CARDS; i++) {
-        const nList = Array.from(adj[i]).filter((n) => n > i);
-        for (let a = 0; a < nList.length; a++) for (let b = a + 1; b < nList.length; b++) {
-          if (adj[nList[a]].has(nList[b])) TRIANGLES.push([i, nList[a], nList[b]]);
-        }
-      }
-    }
-    buildMesh();
-
-    let dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-    const mouse = { x: -9999, y: -9999, active: false };
-
-    function resize() {
-      viewW = window.innerWidth; viewH = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ANCHORS = generateAnchors();
-      cards.forEach((c, i) => { c.anchor = ANCHORS[i]; applyCardDimensions(c, c.ratio); });
-      buildMesh();
-      spacer.style.height = isMobile ? `${worldH}px` : "0px";
-      setScrollMode();
-    }
-
-    window.addEventListener("resize", resize);
-    window.addEventListener("orientationchange", () => setTimeout(resize, 200));
-
-    let touchTimer = null;
-    function setPointer(e) { if (e.pointerType === "touch") touchHold = true; mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }
-    window.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") setPointer(e); });
-    window.addEventListener("pointerdown", (e) => { setPointer(e); if (e.pointerType === "touch") clearTimeout(touchTimer); });
-    const touchEnd = (e) => {
-      if (e.pointerType !== "touch") return;
-      clearTimeout(touchTimer);
-      touchTimer = setTimeout(() => { touchHold = false; if (!lensAuto) mouse.active = false; }, 900);
-    };
-    window.addEventListener("pointerup", touchEnd);
-    window.addEventListener("pointercancel", touchEnd);
-    document.documentElement.addEventListener("mouseleave", () => { mouse.active = false; });
-    resize();
-
-    let hoverIdx = -1;
-    function setHover(idx) {
-      if (idx === hoverIdx) return;
-      if (hoverIdx >= 0) { cards[hoverIdx].hovered = false; gsap.to(cards[hoverIdx], { hover: 0, duration: 0.6, ease: "power3.out", overwrite: "auto" }); }
-      hoverIdx = idx;
-      if (idx >= 0) { cards[idx].hovered = true; gsap.to(cards[idx], { hover: 1, duration: 0.55, ease: "power3.out", overwrite: "auto" }); loadFullReady(idx); }
-      stage.style.cursor = idx >= 0 ? "pointer" : "default";
-    }
-
-    const REACH = 70, STICKY = 28;
-    function updateHover(interactive) {
-      if (!interactive) { setHover(-1); return; }
-      let best = -1, bs = Infinity;
-      cards.forEach((c, i) => {
-        if (c.intro < 0.6) return;
-        const d = Math.hypot(Math.max(Math.abs(wm.x - c.x) - c.w * c.scale * 0.5, 0), Math.max(Math.abs(wm.y - c.y) - c.h * c.scale * 0.5, 0));
-        if (d > REACH * Math.max(0.75, U)) return;
-        const score = d + Math.hypot(wm.x - c.x, wm.y - c.y) * 0.02 - (i === hoverIdx ? STICKY : 0);
-        if (score < bs) { bs = score; best = i; }
-      });
-      setHover(best);
-    }
-
-    const GAP = 6;
-    function separate() {
-      const iterations = LOW_POWER_DEVICE ? 2 : 4;
-      for (let it = 0; it < iterations; it++) {
-        for (let i = 0; i < cards.length; i++) {
-          const A = cards[i];
-          for (let j = i + 1; j < cards.length; j++) {
-            const B = cards[j];
-            const ox = (A.w * A.scale + B.w * B.scale) * 0.5 + GAP - Math.abs(A.tx - B.tx);
-            if (ox <= 0) continue;
-            const oy = (A.h * A.scale + B.h * B.scale) * 0.5 + GAP - Math.abs(A.ty - B.ty);
-            if (oy <= 0) continue;
-            const wA = 1 + A.hover * 12 + A.scale * A.scale * 2, wB = 1 + B.hover * 12 + B.scale * B.scale * 2;
-            const fA = wB / (wA + wB), fB = wA / (wA + wB);
-            if (ox < oy) { const dir = A.tx <= B.tx ? -1 : 1; A.tx += dir * ox * fA; B.tx -= dir * ox * fB; }
-            else { const dir = A.ty <= B.ty ? -1 : 1; A.ty += dir * oy * fA; B.ty -= dir * oy * fB; }
+      function generateAnchors() {
+        computeLayout();
+        const cells = [];
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            cells.push({ r, c, k: seeded((r * GRID_COLS + c) * 31 + 7) });
           }
         }
-        cards.forEach((c) => {
-          const sM = Math.min(c.scale, 2.6);
-          const mX = c.w * sM * 0.5 + 10, mY = c.h * sM * 0.5 + HEADER_H;
-          c.tx = Math.max(mX, Math.min(viewW - mX, c.tx));
-          c.ty = Math.max(mY, Math.min(worldH - mY, c.ty));
-        });
-      }
-    }
-
-    function renderGsapFrame() {
-      const tick = gsap.ticker.time * 60;
-      scrollY = isMobile ? window.scrollY : 0;
-      if (lensAuto && isMobile) {
-        if (Math.abs(scrollY - lastScrollY) > 0.5) touchHold = false;
-        if (!touchHold) { mouse.x = viewW * 0.5; mouse.y = viewH * 0.5; mouse.active = true; }
-      }
-      lastScrollY = scrollY;
-      wm.x = mouse.x; wm.y = mouse.y + scrollY;
-
-      ctx.clearRect(0, 0, viewW, viewH);
-
-      const interactive = mouse.active && currentLightboxIndex < 0;
-      updateHover(interactive);
-
-      cards.forEach((c) => {
-        const a = c.anchor;
-        let x = a.baseX * viewW + Math.cos(tick * a.driftSpeed + a.driftPhase) * a.driftAmpX;
-        let y = a.baseY * worldH + Math.sin(tick * a.driftSpeed * 0.85 + a.driftPhase) * a.driftAmpY;
-        const PROX_R = PROX_RADIUS * Math.max(0.65, U);
-        const proxTarget = interactive ? Math.exp(-(Math.hypot(x - wm.x, y - wm.y) ** 2) / (2 * PROX_R * PROX_R)) : 0;
-        c.proxTo(proxTarget);
-        c.actTo(interactive ? 1 : 0);
-        c.pxTo(interactive ? (mouse.x / viewW - 0.5) * PARALLAX * U * 2 * a.depth : 0);
-        c.pyTo(interactive ? (mouse.y / viewH - 0.5) * PARALLAX * U * 2 * a.depth : 0);
-        x += c.px + (interactive ? (wm.x - x) * c.prox * 0.07 : 0);
-        y += c.py + (interactive ? (wm.y - y) * c.prox * 0.07 : 0);
-        const base = IDLE_SCALE + (FAR_SCALE - IDLE_SCALE) * c.act;
-        const near = base + c.prox * (HOVER_SCALE - base);
-        const h = currentLightboxIndex >= 0 ? 0 : c.hover;
-        c.scale = (near + (HOVER_SCALE - near) * h) * Math.min(1, c.intro) * Math.min(1, c.reveal);
-        c.tx = x; c.ty = y;
-      });
-
-      separate();
-      cards.forEach((c) => {
-        if (c.sx === null) { c.sx = c.tx; c.sy = c.ty; }
-        c.sx += (c.tx - c.sx) * 0.35; c.sy += (c.ty - c.sy) * 0.35;
-        c.x = c.sx; c.y = c.sy;
-      });
-
-      let focusIdx = -1, best = 0.15;
-      cards.forEach((c, i) => { if (interactive && c.hover > best) { best = c.hover; focusIdx = i; } });
-
-      ctx.save();
-      ctx.translate(0, -scrollY);
-      TRIANGLES.forEach(([i, j, k]) => {
-        const a = cards[i], b = cards[j], c = cards[k];
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.closePath();
-        ctx.fillStyle = isDarkMode
-          ? (focusIdx >= 0 && (i === focusIdx || j === focusIdx || k === focusIdx) ? "rgba(244, 244, 245, 0.13)" : "rgba(228, 228, 231, 0.045)")
-          : (focusIdx >= 0 && (i === focusIdx || j === focusIdx || k === focusIdx) ? "rgba(63, 63, 70, 0.085)" : "rgba(90, 90, 98, 0.026)");
-        ctx.fill();
-      });
-      EDGES.forEach(([i, j]) => {
-        const a = cards[i], b = cards[j];
-        const isFocus = focusIdx >= 0 && (i === focusIdx || j === focusIdx);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = isDarkMode
-          ? (isFocus ? "rgba(244, 244, 245, 0.85)" : "rgba(203, 213, 225, 0.3)")
-          : (isFocus ? "rgba(58, 58, 64, 0.85)" : "rgba(88, 88, 96, 0.22)");
-        ctx.lineWidth = isFocus ? 1.35 : 0.7; ctx.stroke();
-      });
-      ctx.restore();
-
-      cards.forEach((c, i) => {
-        const isFocus = i === focusIdx;
-        if (introStarted && !c.revealed) {
-          const sy = c.y - scrollY;
-          if (sy > -140 && sy < viewH + 100) { c.revealed = true; gsap.to(c, { reveal: 1, duration: 0.7, ease: "back.out(1.4)" }); }
+        const dropCount = cells.length - TOTAL_CARDS;
+        const drop = new Set(
+          cells.slice().sort((p, q) => p.k - q.k).slice(0, dropCount).map((o) => o.r * GRID_COLS + o.c)
+        );
+        const cw = (AREA.x1 - AREA.x0) / GRID_COLS;
+        const ch = (AREA.y1 - AREA.y0) / GRID_ROWS;
+        const anchors = [];
+        let id = 0;
+        for (let i = 0; i < cells.length; i++) {
+          const { r, c } = cells[i];
+          if (drop.has(r * GRID_COLS + c)) continue;
+          const bx = AREA.x0 + (c + 0.5) * cw + (seeded(id * 3 + 1) - 0.5) * cw * 0.54;
+          const by = AREA.y0 + (r + 0.5) * ch + (seeded(id * 5 + 2) - 0.5) * ch * 0.54;
+          const distFromCenter = Math.hypot(bx - 0.5, by - 0.5);
+          anchors.push({
+            baseX: bx,
+            baseY: by,
+            depth: 0.4 + seeded(id * 19 + 8) * 0.9,
+            driftPhase: seeded(id * 7 + 3) * Math.PI * 2,
+            driftAmpX: 1.5 + seeded(id * 11 + 4) * 2.2,
+            driftAmpY: 1.7 + seeded(id * 13 + 5) * 2.4,
+            driftSpeed: 0.022 + seeded(id * 17 + 6) * 0.02,
+            introDelay: Math.min(0.42, distFromCenter * 0.62)
+          });
+          id++;
         }
-        c.tiltXTo(interactive ? Math.max(-7, Math.min(7, (wm.y - c.y) * -0.025)) : 0);
-        c.tiltYTo(interactive ? Math.max(-7, Math.min(7, (wm.x - c.x) * 0.025)) : 0);
-        c.set.x(c.x); c.set.y(c.y - scrollY);
-        const sc = Math.max(0.001, c.scale);
-        c.set.scaleX(sc); c.set.scaleY(sc);
-        c.set.rotationX(c.tiltX); c.set.rotationY(c.tiltY);
-        c.set.opacity(Math.min(1, c.intro * 1.6) * Math.min(1, c.reveal * 1.6));
+        return anchors;
+      }
 
-        c.el.style.zIndex = String(Math.round(10 + c.scale * 25 + c.hover * 100));
-        const mx = Math.max(0, Math.min(100, ((wm.x - (c.x - c.w * 0.5)) / c.w) * 100));
-        const my = Math.max(0, Math.min(100, ((wm.y - (c.y - c.h * 0.5)) / c.h) * 100));
-        c.el.style.setProperty("--mx", `${mx.toFixed(1)}%`);
-        c.el.style.setProperty("--my", `${my.toFixed(1)}%`);
-        c.el.style.setProperty("--glow", c.hover > 0.5 ? "1" : "0.08");
-        c.el.style.setProperty("--label-op", c.hover > 0.6 ? "1" : "0");
-        c.el.style.boxShadow = c.hover > 0.3 ? "0 28px 60px rgba(38, 38, 42, 0.36), 0 8px 18px rgba(0, 0, 0, 0.18)" : "0 4px 12px rgba(0, 0, 0, 0.10)";
+      let ANCHORS = generateAnchors();
+
+      /* ── Cards Creation ─────────────────────────────────── */
+      const cards = [];
+      const fragment = document.createDocumentFragment();
+
+      function applyCardDimensions(cardObj, ratio) {
+        cardObj.ratio = ratio || cardObj.ratio || 0.75;
+        const safeRatio = Math.max(0.35, Math.min(2.8, cardObj.ratio));
+        let w = Math.sqrt(BASE_AREA * safeRatio);
+        let h = w / safeRatio;
+        if (w > MAX_SIDE) { w = MAX_SIDE; h = w / safeRatio; }
+        if (h > MAX_SIDE) { h = MAX_SIDE; w = h * safeRatio; }
+        if (w < MIN_SIDE) { w = MIN_SIDE; h = w / safeRatio; }
+        if (h < MIN_SIDE) { h = MIN_SIDE; w = h * safeRatio; }
+        w *= U;
+        h *= U;
+        cardObj.w = w;
+        cardObj.h = h;
+        cardObj.el.style.width = `${w.toFixed(1)}px`;
+        cardObj.el.style.height = `${h.toFixed(1)}px`;
+      }
+
+      for (let i = 0; i < TOTAL_CARDS; i++) {
+        const idxLabel = String(i + 1).padStart(2, "0");
+        const el = document.createElement("div");
+        el.className = "work-card";
+        el.dataset.index = idxLabel;
+        el.dataset.meta = idxLabel;
+
+        const img = document.createElement("img");
+        img.alt = `Çalışma ${idxLabel}`;
+        img.loading = "eager";
+        img.decoding = "async";
+        img.draggable = false;
+
+        const cardObj = {
+          el,
+          img,
+          index: i,
+          anchor: ANCHORS[i],
+          x: 0,
+          y: 0,
+          tx: 0,
+          ty: 0,
+          sx: null,
+          sy: null,
+          w: 52,
+          h: 68,
+          ratio: 0.76,
+          intro: 0,
+          reveal: 0,
+          revealed: false,
+          revealStart: 0,
+          hover: 0,
+          hovered: false,
+          prox: 0,
+          act: 0,
+          px: 0,
+          py: 0,
+          tiltX: 0,
+          tiltY: 0,
+          scale: IDLE_SCALE,
+          previewSettled: false,
+          lastOp: -1,
+          lastZ: -1,
+          wasFocused: false
+        };
+
+        img.addEventListener("load", () => {
+          if (img.naturalWidth && img.naturalHeight) {
+            applyCardDimensions(cardObj, img.naturalWidth / img.naturalHeight);
+          }
+          if (img.decode) {
+            img.decode().catch(() => {}).finally(() => onCardImageSettled(cardObj));
+          } else {
+            onCardImageSettled(cardObj);
+          }
+        }, { once: true });
+
+        img.addEventListener("error", () => {
+          onCardImageSettled(cardObj);
+        }, { once: true });
+
+        applyCardDimensions(cardObj, 0.76);
+        el.appendChild(img);
+        img.src = PREVIEW_IMAGES[i];
+        fragment.appendChild(el);
+        cards.push(cardObj);
+      }
+      stage.appendChild(fragment);
+
+      /* ── Mesh Graph (Edges, Triangles, Adjacency) ───────── */
+      const EDGES = [];
+      const TRIANGLES = [];
+      const ADJ = Array.from({ length: TOTAL_CARDS }, () => new Set());
+
+      function buildMesh() {
+        EDGES.length = 0;
+        TRIANGLES.length = 0;
+        for (let i = 0; i < TOTAL_CARDS; i++) ADJ[i].clear();
+        const edgeSet = new Set();
+
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          const list = [];
+          const ax = ANCHORS[i].baseX * viewW;
+          const ay = ANCHORS[i].baseY * worldH;
+          for (let j = 0; j < TOTAL_CARDS; j++) {
+            if (i === j) continue;
+            const dx = ax - ANCHORS[j].baseX * viewW;
+            const dy = ay - ANCHORS[j].baseY * worldH;
+            list.push({ j, d: dx * dx + dy * dy });
+          }
+          list.sort((a, b) => a.d - b.d);
+          for (let k = 0; k < 4; k++) {
+            const a = Math.min(i, list[k].j);
+            const b = Math.max(i, list[k].j);
+            const key = a * TOTAL_CARDS + b;
+            if (!edgeSet.has(key)) {
+              edgeSet.add(key);
+              EDGES.push([a, b]);
+              ADJ[a].add(b);
+              ADJ[b].add(a);
+            }
+          }
+        }
+
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          const nList = Array.from(ADJ[i]).filter((n) => n > i);
+          for (let a = 0; a < nList.length; a++) {
+            for (let b = a + 1; b < nList.length; b++) {
+              if (ADJ[nList[a]].has(nList[b])) {
+                TRIANGLES.push([i, nList[a], nList[b]]);
+              }
+            }
+          }
+        }
+      }
+
+      /* ── Loader ─────────────────────────────────────────── */
+      const loaderStartTime = performance.now();
+      let loadedCount = 0;
+      let displayProgress = 0;
+      let loaderFinished = false;
+
+      function updateLoaderUI(now) {
+        const loadRatio = loadedCount / TOTAL_CARDS;
+        const timeRatio = Math.min(1, (now - loaderStartTime) / MIN_LOADER_DURATION);
+        const target = Math.min(loadRatio, timeRatio);
+        displayProgress += (target - displayProgress) * 0.25;
+        if (loadedCount >= TOTAL_CARDS && timeRatio >= 1) displayProgress = 1;
+
+        const pct = Math.round(displayProgress * 100);
+        loaderBar.style.width = `${pct}%`;
+        loaderText.textContent = `${String(loadedCount).padStart(2, "0")} / ${TOTAL_CARDS} — ${pct}%`;
+
+        if (!loaderFinished && loadedCount >= TOTAL_CARDS && now - loaderStartTime >= MIN_LOADER_DURATION) {
+          loaderFinished = true;
+          startIntro(now);
+          loaderEl.classList.add("is-exiting");
+          setTimeout(() => loaderEl.remove(), 440);
+        }
+      }
+
+      function onCardImageSettled(cardObj) {
+        if (cardObj.previewSettled) return;
+        cardObj.previewSettled = true;
+        loadedCount++;
+      }
+
+      function startIntro(now) {
+        introStarted = true;
+        introStartTime = now;
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          const c = cards[i];
+          const sy = c.y - scrollY;
+          if (sy > -160 && sy < viewH + 120) {
+            c.reveal = 1;
+            c.revealed = true;
+          }
+        }
+      }
+
+      /* ── Lightbox & Progressive Full-Res Preload ────────── */
+      const fullImageCache = new Map();
+      let currentLightboxIndex = -1;
+      let lightboxToken = 0;
+      let lightboxZoom = 1;
+      let lightboxPanX = 0;
+      let lightboxPanY = 0;
+      let panPointerId = null;
+      let panStartX = 0;
+      let panStartY = 0;
+      let panOriginX = 0;
+      let panOriginY = 0;
+
+      function loadFullReady(index) {
+        const i = (index + TOTAL_CARDS) % TOTAL_CARDS;
+        if (fullImageCache.has(i)) return fullImageCache.get(i);
+        const promise = new Promise((resolve) => {
+          const im = new Image();
+          im.decoding = "async";
+          im.onload = () => {
+            (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => resolve({ src: FULL_IMAGES[i], full: true }));
+          };
+          im.onerror = () => resolve({ src: PREVIEW_IMAGES[i], full: false });
+          im.src = FULL_IMAGES[i];
+        });
+        fullImageCache.set(i, promise);
+        return promise;
+      }
+
+      function setLightboxZoom(zoom) {
+        lightboxZoom = Math.max(1, Math.min(4, zoom));
+        if (lightboxZoom <= 1) lightboxPanX = lightboxPanY = 0;
+        clampLightboxPan();
+        lightboxImg.style.transform = `translate3d(${lightboxPanX}px, ${lightboxPanY}px, 0) scale(${lightboxZoom})`;
+        lightboxImg.style.cursor = lightboxZoom > 1 ? (panPointerId === null ? "grab" : "grabbing") : "zoom-in";
+        lightboxZoomLevel.textContent = `${Math.round(lightboxZoom * 100)}%`;
+        lightboxZoomOut.disabled = lightboxZoom <= 1;
+        lightboxZoomIn.disabled = lightboxZoom >= 4;
+      }
+
+      function clampLightboxPan() {
+        if (lightboxZoom <= 1) {
+          lightboxPanX = lightboxPanY = 0;
+          return;
+        }
+        const style = getComputedStyle(lightboxImageFrame);
+        const availW = lightboxImageFrame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const availH = lightboxImageFrame.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        const maxX = Math.max(0, (lightboxImg.offsetWidth * lightboxZoom - availW) / 2);
+        const maxY = Math.max(0, (lightboxImg.offsetHeight * lightboxZoom - availH) / 2);
+        lightboxPanX = Math.max(-maxX, Math.min(maxX, lightboxPanX));
+        lightboxPanY = Math.max(-maxY, Math.min(maxY, lightboxPanY));
+      }
+
+      lightboxImageFrame.addEventListener("pointerdown", (e) => {
+        if (e.target !== lightboxImg || lightboxZoom <= 1 || !lightboxImg.naturalWidth || e.button !== 0) return;
+        e.preventDefault();
+        panPointerId = e.pointerId;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        panOriginX = lightboxPanX;
+        panOriginY = lightboxPanY;
+        lightboxImageFrame.setPointerCapture(e.pointerId);
+        lightboxImg.style.cursor = "grabbing";
       });
 
-      ctx.save();
-      ctx.translate(0, -scrollY);
-      cards.forEach((c, i) => {
-        const size = i === focusIdx ? 7 : 3.5;
-        ctx.fillStyle = isDarkMode
-          ? (i === focusIdx ? "#f4f4f5" : "rgba(203, 213, 225, 0.6)")
-          : (i === focusIdx ? "#3f3f46" : "rgba(75, 75, 82, 0.45)");
-        ctx.fillRect(c.x - size * 0.5, c.y - size * 0.5, size, size);
+      lightboxImageFrame.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== panPointerId) return;
+        lightboxPanX = panOriginX + e.clientX - panStartX;
+        lightboxPanY = panOriginY + e.clientY - panStartY;
+        clampLightboxPan();
+        lightboxImg.style.transform = `translate3d(${lightboxPanX}px, ${lightboxPanY}px, 0) scale(${lightboxZoom})`;
       });
-      ctx.restore();
-    }
 
-    gsap.ticker.fps(45);
-    gsap.ticker.lagSmoothing(500, 33);
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.add(renderGsapFrame);
+      function endLightboxPan(e) {
+        if (e.pointerId !== panPointerId) return;
+        panPointerId = null;
+        lightboxImg.style.cursor = lightboxZoom > 1 ? "grab" : "zoom-in";
+        if (lightboxImageFrame.hasPointerCapture(e.pointerId)) {
+          lightboxImageFrame.releasePointerCapture(e.pointerId);
+        }
+      }
+
+      lightboxImageFrame.addEventListener("pointerup", endLightboxPan);
+      lightboxImageFrame.addEventListener("pointercancel", endLightboxPan);
+      lightboxImageFrame.addEventListener("lostpointercapture", endLightboxPan);
+
+      // Wheel zoom & double-click zoom in lightbox
+      lightboxImageFrame.addEventListener("wheel", (e) => {
+        if (currentLightboxIndex < 0 || !lightboxImg.classList.contains("is-loaded")) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.25 : -0.25;
+        setLightboxZoom(lightboxZoom + delta);
+      }, { passive: false });
+
+      lightboxImg.addEventListener("dblclick", () => {
+        if (!lightboxImg.classList.contains("is-loaded")) return;
+        setLightboxZoom(lightboxZoom > 1.05 ? 1 : 2.25);
+      });
+
+      lightboxZoomOut.addEventListener("click", () => setLightboxZoom(lightboxZoom - 0.25));
+      lightboxZoomIn.addEventListener("click", () => setLightboxZoom(lightboxZoom + 0.25));
+      lightboxZoomLevel.addEventListener("click", () => setLightboxZoom(1));
+
+      function openLightbox(index) {
+        if (index < 0 || index >= TOTAL_CARDS) return;
+        const wasOpen = currentLightboxIndex >= 0;
+        currentLightboxIndex = index;
+        const num = String(index + 1).padStart(2, "0");
+        const token = ++lightboxToken;
+
+        lightboxTitle.textContent = `WORK // ${num} / ${TOTAL_CARDS}`;
+        lightboxOpenNew.href = FULL_IMAGES[index];
+        setLightboxZoom(1);
+        lightboxZoomOut.disabled = true;
+        lightboxZoomIn.disabled = true;
+        lightboxError.hidden = true;
+        lightboxHqBadge.textContent = "LOADING HD";
+        lightboxHqBadge.classList.remove("is-ready");
+        lightboxProgress.classList.add("is-loading");
+
+        // Instant preview placeholder while full-res decodes
+        lightboxPreviewImg.src = PREVIEW_IMAGES[index];
+        lightboxPreviewImg.classList.add("is-visible");
+
+        lightboxImg.classList.remove("is-loaded");
+        lightboxImg.alt = `Çalışma ${num}`;
+        lightboxImg.onload = null;
+        lightboxImg.onerror = null;
+
+        loadFullReady(index).then(({ src, full }) => {
+          if (token !== lightboxToken || currentLightboxIndex !== index) return;
+          const finishShow = () => {
+            if (token !== lightboxToken || currentLightboxIndex !== index) return;
+            lightboxProgress.classList.remove("is-loading");
+            lightboxPreviewImg.classList.remove("is-visible");
+            lightboxImg.classList.add("is-loaded");
+            lightboxHqBadge.textContent = full ? "HD" : "PREVIEW";
+            lightboxHqBadge.classList.toggle("is-ready", full);
+            lightboxZoomOut.disabled = lightboxZoom <= 1;
+            lightboxZoomIn.disabled = lightboxZoom >= 4;
+            // Preload adjacent works silently
+            loadFullReady(index + 1);
+            loadFullReady(index - 1);
+          };
+          lightboxImg.onload = finishShow;
+          lightboxImg.onerror = () => {
+            if (token !== lightboxToken || currentLightboxIndex !== index) return;
+            lightboxProgress.classList.remove("is-loading");
+            lightboxPreviewImg.classList.remove("is-visible");
+            lightboxError.hidden = false;
+          };
+          lightboxImg.src = src;
+          if (lightboxImg.complete && lightboxImg.naturalWidth > 0) finishShow();
+        });
+
+        if (!wasOpen) {
+          setScrollMode();
+          lightbox.classList.add("is-open");
+          lightbox.setAttribute("aria-hidden", "false");
+          pauseLoop();
+        }
+      }
+
+      function closeLightbox() {
+        if (currentLightboxIndex < 0) return;
+        currentLightboxIndex = -1;
+        lightboxToken++;
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        setScrollMode();
+        resumeLoop();
+      }
+
+      lightboxClose.addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+      lightboxPrev.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS));
+      lightboxNext.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS));
+
+      window.addEventListener("keydown", (e) => {
+        if (currentLightboxIndex < 0) return;
+        if (e.key === "Escape") closeLightbox();
+        else if (e.key === "ArrowLeft") openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS);
+        else if (e.key === "ArrowRight") openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS);
+        else if (e.key === "+" || e.key === "=") setLightboxZoom(lightboxZoom + 0.25);
+        else if (e.key === "-") setLightboxZoom(lightboxZoom - 0.25);
+        else if (e.key === "0") setLightboxZoom(1);
+      });
+
+      let swipeX = null;
+      lightbox.addEventListener("touchstart", (e) => { swipeX = e.touches[0].clientX; }, { passive: true });
+      lightbox.addEventListener("touchend", (e) => {
+        if (swipeX === null || currentLightboxIndex < 0) return;
+        const dx = e.changedTouches[0].clientX - swipeX;
+        swipeX = null;
+        if (lightboxZoom > 1) return;
+        if (Math.abs(dx) >= 50) {
+          openLightbox((currentLightboxIndex + (dx < 0 ? 1 : -1) + TOTAL_CARDS) % TOTAL_CARDS);
+        }
+      }, { passive: true });
+
+      function setScrollMode() {
+        const allowScroll = isMobile && currentLightboxIndex < 0;
+        document.documentElement.style.overflowY = allowScroll ? "auto" : "hidden";
+      }
+
+      /* ── Resize & Pointer Input ─────────────────────────── */
+      let dpr = MAX_DPR;
+      let resizeRaf = 0;
+
+      function resize() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = LOW_POWER_DEVICE ? 1 : Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ANCHORS = generateAnchors();
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          cards[i].anchor = ANCHORS[i];
+          applyCardDimensions(cards[i], cards[i].ratio);
+        }
+        buildMesh();
+        spacer.style.height = isMobile ? `${worldH}px` : "0px";
+        setScrollMode();
+      }
+
+      window.addEventListener("resize", () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(resize);
+      });
+      window.addEventListener("orientationchange", () => setTimeout(resize, 180));
+
+      let touchTimer = null;
+      function setPointer(e) {
+        if (e.pointerType === "touch") touchHold = true;
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      }
+
+      window.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") setPointer(e); }, { passive: true });
+      window.addEventListener("pointerdown", (e) => {
+        setPointer(e);
+        if (e.pointerType === "touch") clearTimeout(touchTimer);
+      }, { passive: true });
+
+      const touchEnd = (e) => {
+        if (e.pointerType !== "touch") return;
+        clearTimeout(touchTimer);
+        touchTimer = setTimeout(() => {
+          touchHold = false;
+          if (!lensAuto) mouse.active = false;
+        }, 900);
+      };
+      window.addEventListener("pointerup", touchEnd, { passive: true });
+      window.addEventListener("pointercancel", touchEnd, { passive: true });
+      document.documentElement.addEventListener("mouseleave", () => { mouse.active = false; });
+
+      let hoverIdx = -1;
+      let lastHudIdx = -2;
+
+      function setHover(idx) {
+        if (idx === hoverIdx) return;
+        if (hoverIdx >= 0) cards[hoverIdx].hovered = false;
+        hoverIdx = idx;
+        if (idx >= 0) {
+          cards[idx].hovered = true;
+          loadFullReady(idx);
+        }
+        stage.style.cursor = idx >= 0 ? "pointer" : "default";
+        if (idx !== lastHudIdx) {
+          lastHudIdx = idx;
+          if (idx >= 0) {
+            hudLabel.textContent = "INDEX";
+            hudCount.textContent = `${String(idx + 1).padStart(2, "0")} / ${TOTAL_CARDS}`;
+          } else {
+            hudLabel.textContent = "ARCHIVE";
+            hudCount.textContent = `${TOTAL_CARDS} WORKS`;
+          }
+        }
+      }
+
+      stage.addEventListener("click", () => {
+        if (hoverIdx >= 0 && currentLightboxIndex < 0) openLightbox(hoverIdx);
+      });
+
+      function updateHover(interactive) {
+        if (!interactive) {
+          setHover(-1);
+          return;
+        }
+        let best = -1;
+        let bs = Infinity;
+        const reachLimit = REACH * Math.max(0.75, U);
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          const c = cards[i];
+          if (c.intro < 0.6) continue;
+          const dx = Math.max(Math.abs(wm.x - c.x) - c.w * c.scale * 0.5, 0);
+          const dy = Math.max(Math.abs(wm.y - c.y) - c.h * c.scale * 0.5, 0);
+          const d = Math.hypot(dx, dy);
+          if (d > reachLimit) continue;
+          const score = d + Math.hypot(wm.x - c.x, wm.y - c.y) * 0.02 - (i === hoverIdx ? STICKY : 0);
+          if (score < bs) {
+            bs = score;
+            best = i;
+          }
+        }
+        setHover(best);
+      }
+
+      function separate() {
+        const iterations = LOW_POWER_DEVICE ? 2 : 3;
+        for (let it = 0; it < iterations; it++) {
+          for (let i = 0; i < TOTAL_CARDS; i++) {
+            const A = cards[i];
+            const aw = A.w * A.scale;
+            const ah = A.h * A.scale;
+            const wA = 1 + A.hover * 12 + A.scale * A.scale * 2;
+            for (let j = i + 1; j < TOTAL_CARDS; j++) {
+              const B = cards[j];
+              const ox = (aw + B.w * B.scale) * 0.5 + GAP - Math.abs(A.tx - B.tx);
+              if (ox <= 0) continue;
+              const oy = (ah + B.h * B.scale) * 0.5 + GAP - Math.abs(A.ty - B.ty);
+              if (oy <= 0) continue;
+              const wB = 1 + B.hover * 12 + B.scale * B.scale * 2;
+              const invSum = 1 / (wA + wB);
+              const fA = wB * invSum;
+              const fB = wA * invSum;
+              if (ox < oy) {
+                const dir = A.tx <= B.tx ? -1 : 1;
+                A.tx += dir * ox * fA;
+                B.tx -= dir * ox * fB;
+              } else {
+                const dir = A.ty <= B.ty ? -1 : 1;
+                A.ty += dir * oy * fA;
+                B.ty -= dir * oy * fB;
+              }
+            }
+          }
+          for (let i = 0; i < TOTAL_CARDS; i++) {
+            const c = cards[i];
+            const sM = Math.min(c.scale, 2.6);
+            const mX = c.w * sM * 0.5 + 10;
+            const mY = c.h * sM * 0.5 + HEADER_H;
+            if (c.tx < mX) c.tx = mX;
+            else if (c.tx > viewW - mX) c.tx = viewW - mX;
+            if (c.ty < mY) c.ty = mY;
+            else if (c.ty > worldH - mY) c.ty = worldH - mY;
+          }
+        }
+      }
+
+      /* ── Main Render Loop (Native 60/120fps, Batched Canvas) */
+      let rafId = 0;
+      let lastTime = performance.now();
+      let focusAlpha = 0;
+      let lastFocusIdx = -1;
+
+      function pauseLoop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+
+      function resumeLoop() {
+        if (!rafId && !document.hidden && currentLightboxIndex < 0) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) pauseLoop();
+        else resumeLoop();
+      });
+
+      function renderFrame(now) {
+        rafId = requestAnimationFrame(renderFrame);
+
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+        lastTime = now;
+        const timeSec = now * 0.001;
+
+        if (!loaderFinished) updateLoaderUI(now);
+
+        scrollY = isMobile ? window.scrollY : 0;
+        if (lensAuto && isMobile) {
+          if (Math.abs(scrollY - lastScrollY) > 0.5) touchHold = false;
+          if (!touchHold) {
+            mouse.x = viewW * 0.5;
+            mouse.y = viewH * 0.5;
+            mouse.active = true;
+          }
+        }
+        lastScrollY = scrollY;
+        wm.x = mouse.x;
+        wm.y = mouse.y + scrollY;
+
+        const interactive = mouse.active && currentLightboxIndex < 0;
+        updateHover(interactive);
+
+        const proxR = PROX_RADIUS * Math.max(0.65, U);
+        const inv2ProxR2 = 1 / (2 * proxR * proxR);
+        const parBaseX = interactive ? (mouse.x / viewW - 0.5) * PARALLAX * U * 2 : 0;
+        const parBaseY = interactive ? (mouse.y / viewH - 0.5) * PARALLAX * U * 2 : 0;
+        const actTarget = interactive ? 1 : 0;
+        const driftMul = REDUCED_MOTION ? 0 : 1;
+
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          const c = cards[i];
+          const a = c.anchor;
+
+          // Intro & mobile scroll-reveal easing
+          if (introStarted && c.intro < 1) {
+            const elapsed = (now - introStartTime) * 0.001 - a.introDelay;
+            c.intro = elapsed <= 0 ? 0 : (elapsed >= 0.72 ? 1 : easeOutBack(elapsed / 0.72));
+          }
+          if (introStarted && !c.revealed) {
+            const sy = c.y - scrollY;
+            if (sy > -150 && sy < viewH + 110) {
+              c.revealed = true;
+              c.revealStart = now;
+            }
+          }
+          if (c.revealed && c.reveal < 1) {
+            const elapsed = (now - c.revealStart) * 0.001;
+            c.reveal = elapsed >= 0.6 ? 1 : easeOutBack(elapsed / 0.6);
+          }
+
+          let x = a.baseX * viewW + Math.cos(timeSec * a.driftSpeed * 60 + a.driftPhase) * a.driftAmpX * driftMul;
+          let y = a.baseY * worldH + Math.sin(timeSec * a.driftSpeed * 51 + a.driftPhase) * a.driftAmpY * driftMul;
+
+          const dx = x - wm.x;
+          const dy = y - wm.y;
+          const proxTarget = interactive ? Math.exp(-(dx * dx + dy * dy) * inv2ProxR2) : 0;
+
+          c.prox = damp(c.prox, proxTarget, 10, dt);
+          c.act = damp(c.act, actTarget, 5.5, dt);
+          c.px = damp(c.px, parBaseX * a.depth, 3.8, dt);
+          c.py = damp(c.py, parBaseY * a.depth, 3.8, dt);
+          c.hover = damp(c.hover, c.hovered ? 1 : 0, c.hovered ? 7.5 : 6.2, dt);
+
+          x += c.px + (interactive ? (wm.x - x) * c.prox * 0.07 : 0);
+          y += c.py + (interactive ? (wm.y - y) * c.prox * 0.07 : 0);
+
+          const base = IDLE_SCALE + (FAR_SCALE - IDLE_SCALE) * c.act;
+          const near = base + c.prox * (HOVER_SCALE - base);
+          const introClamp = c.intro > 1 ? 1 + (c.intro - 1) * 0.25 : c.intro;
+          const revClamp = c.reveal > 1 ? 1 + (c.reveal - 1) * 0.25 : c.reveal;
+          c.scale = (near + (HOVER_SCALE - near) * c.hover) * Math.max(0, introClamp) * Math.max(0, revClamp);
+          c.tx = x;
+          c.ty = y;
+        }
+
+        separate();
+
+        const posLerp = 1 - Math.exp(-18 * dt);
+        let focusIdx = -1;
+        let bestHover = 0.15;
+
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          const c = cards[i];
+          if (c.sx === null) {
+            c.sx = c.tx;
+            c.sy = c.ty;
+          } else {
+            c.sx += (c.tx - c.sx) * posLerp;
+            c.sy += (c.ty - c.sy) * posLerp;
+          }
+          c.x = c.sx;
+          c.y = c.sy;
+          if (interactive && c.hover > bestHover) {
+            bestHover = c.hover;
+            focusIdx = i;
+          }
+        }
+
+        if (focusIdx >= 0) lastFocusIdx = focusIdx;
+        focusAlpha = damp(focusAlpha, focusIdx >= 0 ? 1 : 0, 9, dt);
+        const activeFocus = focusAlpha > 0.02 ? lastFocusIdx : -1;
+        const focusNeighbors = activeFocus >= 0 ? ADJ[activeFocus] : null;
+
+        /* ── Batched Canvas Draw (6-8 draw calls total!) ──── */
+        ctx.clearRect(0, 0, viewW, viewH);
+        ctx.save();
+        ctx.translate(0, -scrollY);
+
+        // 1. Normal triangles (1 draw call)
+        ctx.beginPath();
+        for (let t = 0; t < TRIANGLES.length; t++) {
+          const [i, j, k] = TRIANGLES[t];
+          if (activeFocus >= 0 && (i === activeFocus || j === activeFocus || k === activeFocus)) continue;
+          const a = cards[i], b = cards[j], c = cards[k];
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.lineTo(c.x, c.y);
+          ctx.closePath();
+        }
+        ctx.fillStyle = isDarkMode ? "rgba(228, 228, 231, 0.04)" : "rgba(72, 72, 80, 0.024)";
+        ctx.fill();
+
+        // 2. Focused triangles (1 draw call)
+        if (activeFocus >= 0) {
+          ctx.beginPath();
+          for (let t = 0; t < TRIANGLES.length; t++) {
+            const [i, j, k] = TRIANGLES[t];
+            if (i !== activeFocus && j !== activeFocus && k !== activeFocus) continue;
+            const a = cards[i], b = cards[j], c = cards[k];
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.lineTo(c.x, c.y);
+            ctx.closePath();
+          }
+          const triA = (isDarkMode ? 0.13 : 0.085) * focusAlpha;
+          ctx.fillStyle = isDarkMode ? `rgba(244, 244, 245, ${triA.toFixed(3)})` : `rgba(39, 39, 44, ${triA.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        // 3. Normal edges (1 draw call)
+        ctx.beginPath();
+        for (let e = 0; e < EDGES.length; e++) {
+          const [i, j] = EDGES[e];
+          if (activeFocus >= 0 && (i === activeFocus || j === activeFocus)) continue;
+          const a = cards[i], b = cards[j];
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+        }
+        ctx.strokeStyle = isDarkMode ? "rgba(203, 213, 225, 0.24)" : "rgba(68, 68, 76, 0.19)";
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+
+        // 4. Focused edges — soft halo + crisp core (2 draw calls)
+        if (activeFocus >= 0) {
+          ctx.beginPath();
+          for (let e = 0; e < EDGES.length; e++) {
+            const [i, j] = EDGES[e];
+            if (i !== activeFocus && j !== activeFocus) continue;
+            const a = cards[i], b = cards[j];
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+          }
+          ctx.strokeStyle = isDarkMode
+            ? `rgba(244, 244, 245, ${(0.18 * focusAlpha).toFixed(3)})`
+            : `rgba(24, 24, 27, ${(0.14 * focusAlpha).toFixed(3)})`;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+
+          ctx.strokeStyle = isDarkMode
+            ? `rgba(244, 244, 245, ${(0.88 * focusAlpha).toFixed(3)})`
+            : `rgba(24, 24, 27, ${(0.84 * focusAlpha).toFixed(3)})`;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        }
+
+        // 5. Node anchors (2 draw calls)
+        ctx.fillStyle = isDarkMode ? "rgba(203, 213, 225, 0.5)" : "rgba(68, 68, 76, 0.4)";
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          if (i === activeFocus) continue;
+          const c = cards[i];
+          const isNb = focusNeighbors && focusNeighbors.has(i);
+          const s = isNb ? 4.5 : 3;
+          ctx.fillRect(c.x - s * 0.5, c.y - s * 0.5, s, s);
+        }
+        if (activeFocus >= 0) {
+          const fc = cards[activeFocus];
+          ctx.fillStyle = isDarkMode ? "#f4f4f5" : "#18181b";
+          ctx.fillRect(fc.x - 3.5, fc.y - 3.5, 7, 7);
+        }
+
+        ctx.restore();
+
+        // 6. Subtle desktop pointer reticle (1 draw call)
+        if (interactive && !lensAuto) {
+          if (cursorVisX < -1000) {
+            cursorVisX = mouse.x;
+            cursorVisY = mouse.y;
+          } else {
+            cursorVisX = damp(cursorVisX, mouse.x, 16, dt);
+            cursorVisY = damp(cursorVisY, mouse.y, 16, dt);
+          }
+          ctx.beginPath();
+          ctx.moveTo(cursorVisX - 8, cursorVisY);
+          ctx.lineTo(cursorVisX - 3, cursorVisY);
+          ctx.moveTo(cursorVisX + 3, cursorVisY);
+          ctx.lineTo(cursorVisX + 8, cursorVisY);
+          ctx.moveTo(cursorVisX, cursorVisY - 8);
+          ctx.lineTo(cursorVisX, cursorVisY - 3);
+          ctx.moveTo(cursorVisX, cursorVisY + 3);
+          ctx.lineTo(cursorVisX, cursorVisY + 8);
+          ctx.strokeStyle = isDarkMode ? "rgba(244, 244, 245, 0.28)" : "rgba(24, 24, 27, 0.24)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        /* ── GPU-Only DOM Card Updates (Dirty-Checked) ────── */
+        for (let i = 0; i < TOTAL_CARDS; i++) {
+          const c = cards[i];
+          const isFocus = i === focusIdx;
+
+          if (!REDUCED_MOTION && interactive && (isFocus || c.prox > 0.12)) {
+            const txTarget = Math.max(-7, Math.min(7, (wm.y - c.y) * -0.025));
+            const tyTarget = Math.max(-7, Math.min(7, (wm.x - c.x) * 0.025));
+            c.tiltX = damp(c.tiltX, txTarget, 9, dt);
+            c.tiltY = damp(c.tiltY, tyTarget, 9, dt);
+          } else if (Math.abs(c.tiltX) > 0.02 || Math.abs(c.tiltY) > 0.02) {
+            c.tiltX = damp(c.tiltX, 0, 9, dt);
+            c.tiltY = damp(c.tiltY, 0, 9, dt);
+          } else {
+            c.tiltX = 0;
+            c.tiltY = 0;
+          }
+
+          const sc = Math.max(0.001, c.scale);
+          const tx = c.x - c.w * 0.5;
+          const ty = c.y - scrollY - c.h * 0.5;
+
+          if (Math.abs(c.tiltX) > 0.05 || Math.abs(c.tiltY) > 0.05) {
+            c.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) perspective(800px) rotateX(${c.tiltX.toFixed(2)}deg) rotateY(${c.tiltY.toFixed(2)}deg) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
+          } else {
+            c.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
+          }
+
+          // Spotlight attenuation on non-focused cards when hovering one
+          let baseOp = Math.min(1, c.intro * 1.6) * Math.min(1, c.reveal * 1.6);
+          if (focusAlpha > 0.05 && !isFocus) {
+            const isNb = focusNeighbors && focusNeighbors.has(i);
+            const dimFactor = isNb ? 0.94 : 0.80;
+            baseOp *= 1 - (1 - dimFactor) * focusAlpha;
+          }
+          if (Math.abs(baseOp - c.lastOp) > 0.005) {
+            c.lastOp = baseOp;
+            c.el.style.opacity = baseOp.toFixed(3);
+          }
+
+          const z = Math.round(10 + c.scale * 25 + c.hover * 100);
+          if (z !== c.lastZ) {
+            c.lastZ = z;
+            c.el.style.zIndex = String(z);
+          }
+
+          const focusClass = c.hover > 0.45;
+          if (focusClass !== c.wasFocused) {
+            c.wasFocused = focusClass;
+            c.el.classList.toggle("is-focused", focusClass);
+          }
+
+          // Only update specular sheen coords on the single focused card
+          if (focusClass) {
+            const mx = Math.max(0, Math.min(100, ((wm.x - (c.x - c.w * 0.5)) / c.w) * 100));
+            const my = Math.max(0, Math.min(100, ((wm.y - (c.y - c.h * 0.5)) / c.h) * 100));
+            c.el.style.setProperty("--mx", `${mx.toFixed(1)}%`);
+            c.el.style.setProperty("--my", `${my.toFixed(1)}%`);
+          }
+        }
+      }
+
+      resize();
+      rafId = requestAnimationFrame(renderFrame);
+    })();
   </script>
 </body>
 </html>
