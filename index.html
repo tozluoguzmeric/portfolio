@@ -827,13 +827,19 @@
       color: var(--ink);
     }
 
+    .about-contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .about-contact {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 16px;
+      padding: 12px 16px;
       border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--bg-surface);
@@ -1003,10 +1009,10 @@
   <div id="scroll-spacer" aria-hidden="true"></div>
   <canvas id="network-canvas" aria-hidden="true"></canvas>
 
-  <header class="site-header">
+  <header class="site-header" lang="en">
     <div class="brand">
       <span class="brand-dot" aria-hidden="true"></span>
-      <h1 class="brand-name">oğuz meriç tozlu</h1>
+      <h1 class="brand-name">OĞUZ MERIÇ TOZLU</h1>
     </div>
     <div class="header-actions">
       <button id="about-toggle" class="nav-btn" type="button" aria-haspopup="dialog" aria-controls="about-modal">ABOUT</button>
@@ -1016,7 +1022,7 @@
 
   <main id="stage" aria-label="Portfolyo çalışmaları"></main>
 
-  <footer class="hud-footer" aria-hidden="true">
+  <footer class="hud-footer" lang="en" aria-hidden="true">
     <div class="hud-pill">
       <span id="hud-label">ARCHIVE</span>
       <strong id="hud-count">47 WORKS</strong>
@@ -1024,20 +1030,20 @@
     <div class="hud-pill hud-hint">HOVER TO EXPLORE · CLICK TO INSPECT</div>
   </footer>
 
-  <div id="about-modal" aria-hidden="true">
+  <div id="about-modal" lang="en" aria-hidden="true">
     <div class="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-heading-title">
       <div class="about-topbar">
         <span>ABOUT // PROFILE</span>
-        <button id="about-close" class="about-close" type="button" aria-label="Kapat">×</button>
+        <button id="about-close" class="about-close" type="button" aria-label="Close">×</button>
       </div>
       <div class="about-body">
         <div class="about-heading">
           <h2 id="about-heading-title">Oğuz Meriç Tozlu</h2>
-          <div class="about-subtitle">Visual &amp; Motion Designer · Istanbul, TR</div>
+          <div class="about-subtitle">Designer · Istanbul, TR</div>
         </div>
 
         <div class="about-bio">
-          <p>I'm a 23-year-old visual designer and senior-year Economics student at Istanbul Kültür University. Over the past five years, I've been creating graphic design, editorial layouts, motion graphics, and video work with a focus on clarity, rhythm, and visual storytelling.</p>
+          <p>I'm a 23-year-old designer and senior-year Economics student at Istanbul Kültür University. Over the past five years, I've been creating graphic design, editorial layouts, and video work with a focus on clarity, rhythm, and visual storytelling.</p>
           <p>Combining an analytical background in economics with hands-on creative practice, I approach every project with both strategic structure and visual precision.</p>
         </div>
 
@@ -1048,7 +1054,7 @@
           </div>
           <div class="about-meta-item">
             <span class="about-meta-label">Experience</span>
-            <span class="about-meta-value">~5 Years in Visual, Editorial &amp; Motion Design</span>
+            <span class="about-meta-value">~5 Years in Graphic, Editorial &amp; Digital Design</span>
           </div>
         </div>
 
@@ -1065,11 +1071,19 @@
 
         <div>
           <div class="about-section-label">Contact</div>
-          <div class="about-contact">
-            <span class="about-email-text">tozluoguzmeric@gmail.com</span>
-            <div class="about-contact-actions">
-              <button id="about-copy-email" class="about-action-btn" type="button">Copy</button>
-              <a class="about-action-btn" href="mailto:tozluoguzmeric@gmail.com">Mail ↗</a>
+          <div class="about-contact-list">
+            <div class="about-contact">
+              <span class="about-email-text">tozluoguzmeric@gmail.com</span>
+              <div class="about-contact-actions">
+                <button id="about-copy-email" class="about-action-btn" type="button">Copy</button>
+                <a class="about-action-btn" href="mailto:tozluoguzmeric@gmail.com">Mail ↗</a>
+              </div>
+            </div>
+            <div class="about-contact">
+              <span class="about-email-text">@ooz.vsn</span>
+              <div class="about-contact-actions">
+                <a class="about-action-btn" href="https://instagram.com/ooz.vsn" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+              </div>
             </div>
           </div>
         </div>
@@ -1103,8 +1117,8 @@
     <button id="lightbox-next" class="lb-nav" type="button" aria-label="Sonraki çalışma">→</button>
   </div>
 
-  <div id="loader" role="status" aria-live="polite">
-    <div id="loader-title">OĞUZ MERİÇ TOZLU · PORTFOLIO</div>
+  <div id="loader" lang="en" role="status" aria-live="polite">
+    <div id="loader-title">OĞUZ MERIÇ TOZLU · PORTFOLIO</div>
     <div class="loader-track"><div id="loader-bar"></div></div>
     <div id="loader-text">00 / 47 — 0%</div>
   </div>
