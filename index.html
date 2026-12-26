@@ -65,6 +65,7 @@
 
     html {
       overflow-x: hidden;
+      overflow-x: clip;
       overflow-y: hidden;
       overscroll-behavior: none;
       background-color: var(--bg);
@@ -82,11 +83,17 @@
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-mono);
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
       background-image:
         var(--vignette),
         repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 12px);
-      background-attachment: fixed;
-      transition: background-color 240ms ease, color 240ms ease;
     }
 
     #scroll-spacer {
@@ -155,30 +162,26 @@
       pointer-events: auto;
     }
 
-    .email-btn {
+    .nav-btn {
       appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface-strong);
       color: var(--ink);
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 500;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      padding: 5px 10px;
+      padding: 6px 13px;
       border-radius: 999px;
       cursor: pointer;
-      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
     }
 
-    .email-btn:hover {
-      background: var(--line);
-      border-color: var(--line-strong);
-    }
-
-    .email-btn.copied {
-      color: var(--accent-dot);
-      border-color: var(--accent-dot);
+    .nav-btn:hover {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
     }
 
     .icon-btn {
@@ -204,7 +207,8 @@
     }
 
     .icon-btn:focus-visible,
-    .email-btn:focus-visible,
+    .nav-btn:focus-visible,
+    .about-action-btn:focus-visible,
     .lb-btn:focus-visible,
     .lb-nav:focus-visible {
       outline: 2px solid var(--ink);
@@ -258,8 +262,16 @@
       touch-action: pan-y;
     }
 
+    #stage.is-mobile {
+      position: absolute;
+      inset: auto;
+      top: 0;
+      left: 0;
+      width: 100%;
+    }
+
     .work-card {
-      position: fixed;
+      position: absolute;
       left: 0;
       top: 0;
       width: 52px;
@@ -637,6 +649,241 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* ── About Modal ────────────────────────────────────────── */
+    #about-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(9, 9, 12, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 220ms linear;
+    }
+
+    #about-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .about-panel {
+      width: min(92vw, 620px);
+      max-height: 86dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.45);
+      transform: scale(0.965) translateY(10px);
+      opacity: 0;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+
+    #about-modal.is-open .about-panel {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .about-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .about-close {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .about-close:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .about-body {
+      padding: 24px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .about-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .about-heading h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .about-subtitle {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .about-bio {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      opacity: 0.9;
+    }
+
+    .about-bio p {
+      margin: 0;
+    }
+
+    .about-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .about-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .about-meta-label {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .about-meta-value {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .about-section-label {
+      font-size: 9.5px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .about-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tool-chip {
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+    }
+
+    .about-contact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+    }
+
+    .about-email-text {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .about-contact-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .about-action-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .about-action-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .about-action-btn.copied {
+      border-color: var(--accent-dot);
+      color: var(--accent-dot);
+      background: transparent;
+    }
+
     /* ── Mobile ─────────────────────────────────────────────── */
     @media (max-width: 680px) {
       .site-header {
@@ -644,6 +891,9 @@
         left: 12px;
         right: 12px;
         padding: 6px 10px;
+        background: var(--bg-surface-strong);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
       }
 
       .brand-name {
@@ -651,10 +901,10 @@
         letter-spacing: 0.11em;
       }
 
-      .email-btn {
-        font-size: 8.5px;
-        letter-spacing: 0.04em;
-        padding: 4px 6px;
+      .nav-btn {
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        padding: 5px 10px;
       }
 
       .icon-btn {
@@ -670,12 +920,45 @@
         font-size: 9px;
       }
 
+      .hud-pill {
+        background: var(--bg-surface-strong);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
       .hud-hint {
         display: none;
       }
 
+      .work-card {
+        transition: none;
+      }
+
+      .about-body {
+        padding: 18px 16px 16px;
+        gap: 16px;
+      }
+
+      .about-heading h2 {
+        font-size: 19px;
+      }
+
+      .about-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
       #lightbox {
         padding: 16px 12px 72px;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(9, 9, 12, 0.94);
+      }
+
+      #about-modal {
+        padding: 14px;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(9, 9, 12, 0.86);
       }
 
       .lightbox-panel {
@@ -716,6 +999,7 @@
   </style>
 </head>
 <body>
+  <div class="bg-layer" aria-hidden="true"></div>
   <div id="scroll-spacer" aria-hidden="true"></div>
   <canvas id="network-canvas" aria-hidden="true"></canvas>
 
@@ -725,7 +1009,7 @@
       <h1 class="brand-name">oğuz meriç tozlu</h1>
     </div>
     <div class="header-actions">
-      <button id="email-copy" class="email-btn" type="button" title="E-posta adresini kopyala" aria-label="E-posta adresini kopyala">TOZLUOGUZMERIC@GMAIL.COM</button>
+      <button id="about-toggle" class="nav-btn" type="button" aria-haspopup="dialog" aria-controls="about-modal">ABOUT</button>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Koyu temaya geç" aria-pressed="false" title="Koyu temaya geç">☾</button>
     </div>
   </header>
@@ -739,6 +1023,59 @@
     </div>
     <div class="hud-pill hud-hint">HOVER TO EXPLORE · CLICK TO INSPECT</div>
   </footer>
+
+  <div id="about-modal" aria-hidden="true">
+    <div class="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-heading-title">
+      <div class="about-topbar">
+        <span>ABOUT // PROFILE</span>
+        <button id="about-close" class="about-close" type="button" aria-label="Kapat">×</button>
+      </div>
+      <div class="about-body">
+        <div class="about-heading">
+          <h2 id="about-heading-title">Oğuz Meriç Tozlu</h2>
+          <div class="about-subtitle">Visual &amp; Motion Designer · Istanbul, TR</div>
+        </div>
+
+        <div class="about-bio">
+          <p>I'm a 23-year-old visual designer and senior-year Economics student at Istanbul Kültür University. Over the past five years, I've been creating graphic design, editorial layouts, motion graphics, and video work with a focus on clarity, rhythm, and visual storytelling.</p>
+          <p>Combining an analytical background in economics with hands-on creative practice, I approach every project with both strategic structure and visual precision.</p>
+        </div>
+
+        <div class="about-meta-grid">
+          <div class="about-meta-item">
+            <span class="about-meta-label">Education</span>
+            <span class="about-meta-value">Istanbul Kültür University — B.A. in Economics (Senior)</span>
+          </div>
+          <div class="about-meta-item">
+            <span class="about-meta-label">Experience</span>
+            <span class="about-meta-value">~5 Years in Visual, Editorial &amp; Motion Design</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="about-section-label">Tools &amp; Software</div>
+          <div class="about-tools">
+            <span class="tool-chip">Adobe InDesign</span>
+            <span class="tool-chip">Adobe Illustrator</span>
+            <span class="tool-chip">Adobe Photoshop</span>
+            <span class="tool-chip">Adobe After Effects</span>
+            <span class="tool-chip">Adobe Premiere Pro</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="about-section-label">Contact</div>
+          <div class="about-contact">
+            <span class="about-email-text">tozluoguzmeric@gmail.com</span>
+            <div class="about-contact-actions">
+              <button id="about-copy-email" class="about-action-btn" type="button">Copy</button>
+              <a class="about-action-btn" href="mailto:tozluoguzmeric@gmail.com">Mail ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="lightbox" aria-hidden="true">
     <button id="lightbox-prev" class="lb-nav" type="button" aria-label="Önceki çalışma">←</button>
@@ -805,7 +1142,10 @@
       const spacer = document.getElementById("scroll-spacer");
       const hudLabel = document.getElementById("hud-label");
       const hudCount = document.getElementById("hud-count");
-      const emailBtn = document.getElementById("email-copy");
+      const aboutToggle = document.getElementById("about-toggle");
+      const aboutModal = document.getElementById("about-modal");
+      const aboutClose = document.getElementById("about-close");
+      const aboutCopyEmail = document.getElementById("about-copy-email");
       const themeToggle = document.getElementById("theme-toggle");
 
       const lightbox = document.getElementById("lightbox");
@@ -849,21 +1189,47 @@
       applyTheme(isDarkMode, false);
       themeToggle.addEventListener("click", () => applyTheme(!isDarkMode));
 
+      let isAboutOpen = false;
+      const isModalOpen = () => currentLightboxIndex >= 0 || isAboutOpen;
+
+      function openAbout() {
+        if (isAboutOpen) return;
+        if (currentLightboxIndex >= 0) closeLightbox();
+        isAboutOpen = true;
+        setScrollMode();
+        aboutModal.classList.add("is-open");
+        aboutModal.setAttribute("aria-hidden", "false");
+        pauseLoop();
+      }
+
+      function closeAbout() {
+        if (!isAboutOpen) return;
+        isAboutOpen = false;
+        aboutModal.classList.remove("is-open");
+        aboutModal.setAttribute("aria-hidden", "true");
+        setScrollMode();
+        resumeLoop();
+      }
+
+      aboutToggle.addEventListener("click", openAbout);
+      aboutClose.addEventListener("click", closeAbout);
+      aboutModal.addEventListener("click", (e) => { if (e.target === aboutModal) closeAbout(); });
+
       let copyTimer = null;
-      const EMAIL_TEXT = "TOZLUOGUZMERIC@GMAIL.COM";
-      emailBtn.addEventListener("click", async () => {
+      const EMAIL_TEXT = "tozluoguzmeric@gmail.com";
+      aboutCopyEmail.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(EMAIL_TEXT.toLowerCase());
-          emailBtn.textContent = "KOPYALANDI ✓";
-          emailBtn.classList.add("copied");
+          await navigator.clipboard.writeText(EMAIL_TEXT);
+          aboutCopyEmail.textContent = "Copied ✓";
+          aboutCopyEmail.classList.add("copied");
         } catch {
-          window.location.href = `mailto:${EMAIL_TEXT.toLowerCase()}`;
+          window.location.href = `mailto:${EMAIL_TEXT}`;
           return;
         }
         clearTimeout(copyTimer);
         copyTimer = setTimeout(() => {
-          emailBtn.textContent = EMAIL_TEXT;
-          emailBtn.classList.remove("copied");
+          aboutCopyEmail.textContent = "Copy";
+          aboutCopyEmail.classList.remove("copied");
         }, 1600);
       });
 
@@ -1324,6 +1690,10 @@
       lightboxNext.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS));
 
       window.addEventListener("keydown", (e) => {
+        if (isAboutOpen) {
+          if (e.key === "Escape") closeAbout();
+          return;
+        }
         if (currentLightboxIndex < 0) return;
         if (e.key === "Escape") closeLightbox();
         else if (e.key === "ArrowLeft") openLightbox((currentLightboxIndex - 1 + TOTAL_CARDS) % TOTAL_CARDS);
@@ -1346,7 +1716,7 @@
       }, { passive: true });
 
       function setScrollMode() {
-        const allowScroll = isMobile && currentLightboxIndex < 0;
+        const allowScroll = isMobile && !isModalOpen();
         document.documentElement.style.overflowY = allowScroll ? "auto" : "hidden";
       }
 
@@ -1357,16 +1727,18 @@
       function resize() {
         viewW = window.innerWidth;
         viewH = window.innerHeight;
-        dpr = LOW_POWER_DEVICE ? 1 : Math.min(2, window.devicePixelRatio || 1);
+        ANCHORS = generateAnchors();
+        dpr = (LOW_POWER_DEVICE || isMobile) ? Math.min(1.25, window.devicePixelRatio || 1) : Math.min(2, window.devicePixelRatio || 1);
         canvas.width = Math.floor(viewW * dpr);
         canvas.height = Math.floor(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ANCHORS = generateAnchors();
         for (let i = 0; i < TOTAL_CARDS; i++) {
           cards[i].anchor = ANCHORS[i];
           applyCardDimensions(cards[i], cards[i].ratio);
         }
         buildMesh();
+        stage.classList.toggle("is-mobile", isMobile);
+        stage.style.height = isMobile ? `${worldH}px` : "";
         spacer.style.height = isMobile ? `${worldH}px` : "0px";
         setScrollMode();
       }
@@ -1430,7 +1802,7 @@
       window.addEventListener("scroll", () => { touchHold = false; }, { passive: true });
 
       stage.addEventListener("click", (e) => {
-        if (currentLightboxIndex >= 0) return;
+        if (isModalOpen()) return;
         if (e.pointerType === "touch" || isMobile) {
           mouse.x = e.clientX;
           mouse.y = e.clientY;
@@ -1466,7 +1838,7 @@
       }
 
       function separate() {
-        const iterations = LOW_POWER_DEVICE ? 2 : 3;
+        const iterations = (LOW_POWER_DEVICE || isMobile) ? 2 : 3;
         for (let it = 0; it < iterations; it++) {
           for (let i = 0; i < TOTAL_CARDS; i++) {
             const A = cards[i];
@@ -1521,7 +1893,7 @@
       }
 
       function resumeLoop() {
-        if (!rafId && !document.hidden && currentLightboxIndex < 0) {
+        if (!rafId && !document.hidden && !isModalOpen()) {
           lastTime = performance.now();
           rafId = requestAnimationFrame(renderFrame);
         }
@@ -1554,7 +1926,7 @@
         wm.x = mouse.x;
         wm.y = mouse.y + scrollY;
 
-        const interactive = mouse.active && currentLightboxIndex < 0;
+        const interactive = mouse.active && !isModalOpen();
         updateHover(interactive);
 
         const proxR = PROX_RADIUS * Math.max(0.65, U);
@@ -1639,16 +2011,20 @@
         const focusNeighbors = activeFocus >= 0 ? ADJ[activeFocus] : null;
 
         /* ── Batched Canvas Draw (6-8 draw calls total!) ──── */
+        const visTop = scrollY - 140;
+        const visBottom = scrollY + viewH + 140;
         ctx.clearRect(0, 0, viewW, viewH);
         ctx.save();
         ctx.translate(0, -scrollY);
 
-        // 1. Normal triangles (1 draw call)
+        // 1. Normal triangles (1 draw call, viewport-culled on mobile)
         ctx.beginPath();
         for (let t = 0; t < TRIANGLES.length; t++) {
           const [i, j, k] = TRIANGLES[t];
           if (activeFocus >= 0 && (i === activeFocus || j === activeFocus || k === activeFocus)) continue;
           const a = cards[i], b = cards[j], c = cards[k];
+          if (isMobile && a.y < visTop && b.y < visTop && c.y < visTop) continue;
+          if (isMobile && a.y > visBottom && b.y > visBottom && c.y > visBottom) continue;
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.lineTo(c.x, c.y);
@@ -1674,12 +2050,14 @@
           ctx.fill();
         }
 
-        // 3. Normal edges (1 draw call)
+        // 3. Normal edges (1 draw call, viewport-culled on mobile)
         ctx.beginPath();
         for (let e = 0; e < EDGES.length; e++) {
           const [i, j] = EDGES[e];
           if (activeFocus >= 0 && (i === activeFocus || j === activeFocus)) continue;
           const a = cards[i], b = cards[j];
+          if (isMobile && a.y < visTop && b.y < visTop) continue;
+          if (isMobile && a.y > visBottom && b.y > visBottom) continue;
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
         }
@@ -1750,12 +2128,17 @@
           ctx.stroke();
         }
 
-        /* ── GPU-Only DOM Card Updates (Dirty-Checked) ────── */
+        /* ── GPU-Only DOM Card Updates (Dirty-Checked & Culled) */
         for (let i = 0; i < TOTAL_CARDS; i++) {
           const c = cards[i];
           const isFocus = i === focusIdx;
 
-          if (!REDUCED_MOTION && interactive && (isFocus || c.prox > 0.12)) {
+          // Skip offscreen DOM mutations on mobile for silky iOS scrolling
+          if (isMobile && c.intro >= 1 && c.reveal >= 1 && (c.y < visTop || c.y > visBottom)) {
+            continue;
+          }
+
+          if (!REDUCED_MOTION && !isMobile && interactive && (isFocus || c.prox > 0.12)) {
             const txTarget = Math.max(-7, Math.min(7, (wm.y - c.y) * -0.025));
             const tyTarget = Math.max(-7, Math.min(7, (wm.x - c.x) * 0.025));
             c.tiltX = damp(c.tiltX, txTarget, 9, dt);
@@ -1770,7 +2153,7 @@
 
           const sc = Math.max(0.001, c.scale);
           const tx = c.x - c.w * 0.5;
-          const ty = c.y - scrollY - c.h * 0.5;
+          const ty = c.y - c.h * 0.5;
 
           if (Math.abs(c.tiltX) > 0.05 || Math.abs(c.tiltY) > 0.05) {
             c.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) perspective(800px) rotateX(${c.tiltX.toFixed(2)}deg) rotateY(${c.tiltY.toFixed(2)}deg) scale3d(${sc.toFixed(4)},${sc.toFixed(4)},1)`;
