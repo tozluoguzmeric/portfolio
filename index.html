@@ -64,7 +64,8 @@
     }
 
     html {
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: hidden;
       overscroll-behavior: none;
       background-color: var(--bg);
       -webkit-font-smoothing: antialiased;
@@ -254,7 +255,7 @@
       height: 100dvh;
       z-index: 1;
       overflow: hidden;
-      touch-action: none;
+      touch-action: pan-y;
     }
 
     .work-card {
@@ -794,7 +795,6 @@
       const GAP = 6;
       const REACH = 72;
       const STICKY = 28;
-      const MIN_LOADER_DURATION = REDUCED_MOTION ? 150 : 650;
 
       const FULL_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `images/${String(i + 1).padStart(2, "0")}.webp`);
       const PREVIEW_IMAGES = Array.from({ length: TOTAL_CARDS }, (_, i) => `preview/${String(i + 1).padStart(2, "0")}.webp`);
@@ -1103,28 +1103,25 @@
         }
       }
 
-      /* ── Loader ─────────────────────────────────────────── */
-      const loaderStartTime = performance.now();
+      /* ── Loader (Real Progress, No Artificial Delay) ───── */
       let loadedCount = 0;
       let displayProgress = 0;
       let loaderFinished = false;
 
       function updateLoaderUI(now) {
-        const loadRatio = loadedCount / TOTAL_CARDS;
-        const timeRatio = Math.min(1, (now - loaderStartTime) / MIN_LOADER_DURATION);
-        const target = Math.min(loadRatio, timeRatio);
-        displayProgress += (target - displayProgress) * 0.25;
-        if (loadedCount >= TOTAL_CARDS && timeRatio >= 1) displayProgress = 1;
+        const target = loadedCount / TOTAL_CARDS;
+        displayProgress += (target - displayProgress) * 0.35;
+        if (loadedCount >= TOTAL_CARDS) displayProgress = 1;
 
         const pct = Math.round(displayProgress * 100);
         loaderBar.style.width = `${pct}%`;
         loaderText.textContent = `${String(loadedCount).padStart(2, "0")} / ${TOTAL_CARDS} — ${pct}%`;
 
-        if (!loaderFinished && loadedCount >= TOTAL_CARDS && now - loaderStartTime >= MIN_LOADER_DURATION) {
+        if (!loaderFinished && loadedCount >= TOTAL_CARDS) {
           loaderFinished = true;
           startIntro(now);
           loaderEl.classList.add("is-exiting");
-          setTimeout(() => loaderEl.remove(), 440);
+          setTimeout(() => loaderEl.remove(), 380);
         }
       }
 
@@ -1430,8 +1427,18 @@
         }
       }
 
-      stage.addEventListener("click", () => {
-        if (hoverIdx >= 0 && currentLightboxIndex < 0) openLightbox(hoverIdx);
+      window.addEventListener("scroll", () => { touchHold = false; }, { passive: true });
+
+      stage.addEventListener("click", (e) => {
+        if (currentLightboxIndex >= 0) return;
+        if (e.pointerType === "touch" || isMobile) {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+          wm.x = mouse.x;
+          wm.y = mouse.y + (isMobile ? window.scrollY : 0);
+          updateHover(true);
+        }
+        if (hoverIdx >= 0) openLightbox(hoverIdx);
       });
 
       function updateHover(interactive) {
