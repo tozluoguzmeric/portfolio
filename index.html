@@ -251,6 +251,48 @@
       font-weight: 600;
     }
 
+    .hud-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .dino-trigger {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 180ms ease, color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .dino-trigger:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .dino-trigger:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .dino-trigger svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
     /* ── Stage & Cards ──────────────────────────────────────── */
     #stage {
       position: fixed;
@@ -890,6 +932,144 @@
       background: transparent;
     }
 
+    /* ── Dino Arcade Modal ──────────────────────────────────── */
+    #dino-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 215;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(9, 9, 12, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      touch-action: none;
+      transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 200ms linear;
+    }
+
+    #dino-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .dino-panel {
+      width: min(94vw, 660px);
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      transform: scale(0.965) translateY(8px);
+      opacity: 0;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+
+    #dino-modal.is-open .dino-panel {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .dino-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .dino-scores {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+      margin-right: 10px;
+    }
+
+    .dino-scores strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .dino-stage {
+      position: relative;
+      padding: 16px 16px 10px;
+      background: var(--bg);
+    }
+
+    #dino-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 1;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      image-rendering: pixelated;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .dino-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px 14px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .dino-touch-controls {
+      display: none;
+      gap: 8px;
+    }
+
+    .dino-ctrl-btn {
+      appearance: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface-strong);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .dino-ctrl-btn:active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    @media (pointer: coarse), (max-width: 680px) {
+      .dino-touch-controls {
+        display: flex;
+      }
+      .dino-key-hint {
+        display: none;
+      }
+    }
+
     /* ── Mobile ─────────────────────────────────────────────── */
     @media (max-width: 680px) {
       .site-header {
@@ -926,10 +1106,18 @@
         font-size: 9px;
       }
 
-      .hud-pill {
+      .hud-pill,
+      .dino-trigger {
         background: var(--bg-surface-strong);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
+      }
+
+      #dino-modal {
+        padding: 12px;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(9, 9, 12, 0.88);
       }
 
       .hud-hint {
@@ -1022,13 +1210,44 @@
 
   <main id="stage" aria-label="Portfolyo çalışmaları"></main>
 
-  <footer class="hud-footer" lang="en" aria-hidden="true">
-    <div class="hud-pill">
+  <footer class="hud-footer" lang="en">
+    <div class="hud-pill" aria-hidden="true">
       <span id="hud-label">ARCHIVE</span>
       <strong id="hud-count">47 WORKS</strong>
     </div>
-    <div class="hud-pill hud-hint">HOVER TO EXPLORE · CLICK TO INSPECT</div>
+    <div class="hud-right">
+      <div class="hud-pill hud-hint" aria-hidden="true">HOVER TO EXPLORE · CLICK TO INSPECT</div>
+      <button id="dino-toggle" class="dino-trigger" type="button" title="Dino Runner" aria-label="Play Dino Runner" aria-haspopup="dialog" aria-controls="dino-modal">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 2h6v1h1v4h-4v1h2v1h-2v1h-1v2h-1v2h1v1h-1v3h-1v-2H8v2H7v-3H6v-1H5v-1H4v-2H3V8h1v2h1v1h2V9h1V7h1V3h1V2zm2 2v1h1V4h-1z"/>
+        </svg>
+      </button>
+    </div>
   </footer>
+
+  <div id="dino-modal" lang="en" aria-hidden="true">
+    <div class="dino-panel" role="dialog" aria-modal="true" aria-label="Dino Runner Game">
+      <div class="dino-topbar">
+        <span>ARCADE // DINO</span>
+        <div class="dino-scores">
+          <span>HI <strong id="dino-hi">00000</strong></span>
+          <strong id="dino-score">00000</strong>
+        </div>
+        <button id="dino-close" class="about-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="dino-stage">
+        <canvas id="dino-canvas" width="600" height="200"></canvas>
+      </div>
+      <div class="dino-footer">
+        <span class="dino-key-hint">SPACE / ↑ JUMP · ↓ DUCK · ESC CLOSE</span>
+        <div class="dino-touch-controls">
+          <button id="dino-btn-duck" class="dino-ctrl-btn" type="button">DUCK</button>
+          <button id="dino-btn-jump" class="dino-ctrl-btn" type="button">JUMP</button>
+        </div>
+        <span id="dino-status">PRESS SPACE OR TAP</span>
+      </div>
+    </div>
+  </div>
 
   <div id="about-modal" lang="en" aria-hidden="true">
     <div class="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-heading-title">
@@ -1160,6 +1379,15 @@
       const aboutModal = document.getElementById("about-modal");
       const aboutClose = document.getElementById("about-close");
       const aboutCopyEmail = document.getElementById("about-copy-email");
+      const dinoToggle = document.getElementById("dino-toggle");
+      const dinoModal = document.getElementById("dino-modal");
+      const dinoClose = document.getElementById("dino-close");
+      const dinoCanvas = document.getElementById("dino-canvas");
+      const dinoScoreEl = document.getElementById("dino-score");
+      const dinoHiEl = document.getElementById("dino-hi");
+      const dinoStatusEl = document.getElementById("dino-status");
+      const dinoBtnJump = document.getElementById("dino-btn-jump");
+      const dinoBtnDuck = document.getElementById("dino-btn-duck");
       const themeToggle = document.getElementById("theme-toggle");
 
       const lightbox = document.getElementById("lightbox");
@@ -1204,11 +1432,13 @@
       themeToggle.addEventListener("click", () => applyTheme(!isDarkMode));
 
       let isAboutOpen = false;
-      const isModalOpen = () => currentLightboxIndex >= 0 || isAboutOpen;
+      let isDinoOpen = false;
+      const isModalOpen = () => currentLightboxIndex >= 0 || isAboutOpen || isDinoOpen;
 
       function openAbout() {
         if (isAboutOpen) return;
         if (currentLightboxIndex >= 0) closeLightbox();
+        if (isDinoOpen) closeDino();
         isAboutOpen = true;
         setScrollMode();
         aboutModal.classList.add("is-open");
@@ -1224,6 +1454,349 @@
         setScrollMode();
         resumeLoop();
       }
+
+      /* ── Zero-Lag Pixel Dino Runner (Runs Only When Open) ── */
+      const dCtx = dinoCanvas.getContext("2d");
+      const DW = 600;
+      const DH = 200;
+      const GROUND_Y = 166;
+      const GRAVITY = 2150;
+      const JUMP_VY = -690;
+
+      let dinoRaf = 0;
+      let dinoLastTime = 0;
+      let dinoState = "idle"; // idle | running | over
+      let dinoScore = 0;
+      let dinoHi = 0;
+      try { dinoHi = Number(localStorage.getItem("portfolio-dino-hi") || 0) || 0; } catch {}
+      dinoHiEl.textContent = String(Math.floor(dinoHi)).padStart(5, "0");
+
+      const dino = { x: 52, y: GROUND_Y - 44, vy: 0, w: 38, h: 44, ducking: false, onGround: true, legTimer: 0, legFrame: 0 };
+      let dinoSpeed = 320;
+      let dinoSpawnTimer = 1.1;
+      let dinoGroundOffset = 0;
+      const dinoObstacles = [];
+      const dinoClouds = [
+        { x: 140, y: 42, s: 1 },
+        { x: 370, y: 28, s: 0.85 },
+        { x: 540, y: 54, s: 0.9 }
+      ];
+
+      function resetDinoGame(startRunning) {
+        dino.y = GROUND_Y - 44;
+        dino.vy = 0;
+        dino.w = 38;
+        dino.h = 44;
+        dino.ducking = false;
+        dino.onGround = true;
+        dino.legTimer = 0;
+        dino.legFrame = 0;
+        dinoSpeed = 330;
+        dinoScore = 0;
+        dinoSpawnTimer = 0.95;
+        dinoObstacles.length = 0;
+        dinoState = startRunning ? "running" : "idle";
+        dinoScoreEl.textContent = "00000";
+        dinoStatusEl.textContent = startRunning ? "RUNNING" : "PRESS SPACE OR TAP";
+      }
+
+      function dinoJump() {
+        if (dinoState === "idle" || dinoState === "over") {
+          resetDinoGame(true);
+          dino.vy = JUMP_VY;
+          dino.onGround = false;
+          return;
+        }
+        if (dino.onGround) {
+          dino.vy = JUMP_VY;
+          dino.onGround = false;
+          dino.ducking = false;
+        }
+      }
+
+      function setDinoDuck(active) {
+        if (dinoState !== "running") return;
+        dino.ducking = active;
+        if (active && !dino.onGround && dino.vy < 320) {
+          dino.vy = 420;
+        }
+      }
+
+      function spawnDinoObstacle() {
+        const allowBird = dinoScore > 220 && Math.random() < 0.26;
+        if (allowBird) {
+          const high = Math.random() < 0.5;
+          dinoObstacles.push({
+            type: "bird",
+            x: DW + 24,
+            y: high ? GROUND_Y - 56 : GROUND_Y - 32,
+            w: 36,
+            h: 22,
+            flap: 0
+          });
+          return;
+        }
+        const kind = Math.floor(Math.random() * 3);
+        const w = kind === 0 ? 18 : (kind === 1 ? 24 : 36);
+        const h = kind === 0 ? 34 : (kind === 1 ? 46 : 36);
+        dinoObstacles.push({
+          type: "cactus",
+          kind,
+          x: DW + 24,
+          y: GROUND_Y - h,
+          w,
+          h
+        });
+      }
+
+      function drawPixelDino(ink, bg) {
+        const x = Math.round(dino.x);
+        const y = Math.round(dino.y);
+        dCtx.fillStyle = ink;
+
+        if (dino.ducking && dino.onGround) {
+          // Crouching T-Rex (50x28)
+          dCtx.fillRect(x, y + 6, 10, 6);        // tail
+          dCtx.fillRect(x + 8, y + 4, 24, 14);   // body
+          dCtx.fillRect(x + 30, y, 18, 12);      // head
+          dCtx.fillRect(x + 38, y + 12, 8, 3);   // jaw
+          dCtx.fillStyle = bg;
+          dCtx.fillRect(x + 35, y + 3, 3, 3);    // eye
+          dCtx.fillStyle = ink;
+          if (dino.legFrame === 0) {
+            dCtx.fillRect(x + 12, y + 18, 5, 10);
+            dCtx.fillRect(x + 22, y + 18, 5, 6);
+          } else {
+            dCtx.fillRect(x + 12, y + 18, 5, 6);
+            dCtx.fillRect(x + 22, y + 18, 5, 10);
+          }
+          return;
+        }
+
+        // Standing / Running T-Rex (38x44)
+        dCtx.fillRect(x + 16, y, 18, 14);        // head
+        dCtx.fillRect(x + 22, y + 14, 10, 3);    // jaw
+        dCtx.fillRect(x + 10, y + 12, 14, 18);   // torso
+        dCtx.fillRect(x + 4, y + 18, 10, 12);    // hip
+        dCtx.fillRect(x, y + 15, 5, 9);          // tail tip
+        dCtx.fillRect(x + 24, y + 19, 6, 3);     // arm
+        dCtx.fillRect(x + 28, y + 21, 2, 3);     // hand
+
+        // Eye
+        dCtx.fillStyle = bg;
+        if (dinoState === "over") {
+          dCtx.fillRect(x + 20, y + 3, 5, 5);
+          dCtx.fillStyle = ink;
+          dCtx.fillRect(x + 22, y + 5, 2, 2);
+        } else {
+          dCtx.fillRect(x + 21, y + 3, 3, 3);
+          dCtx.fillStyle = ink;
+        }
+
+        // Legs
+        if (!dino.onGround || dinoState !== "running") {
+          dCtx.fillRect(x + 10, y + 30, 5, 14);
+          dCtx.fillRect(x + 19, y + 30, 5, 14);
+        } else if (dino.legFrame === 0) {
+          dCtx.fillRect(x + 10, y + 30, 5, 14);
+          dCtx.fillRect(x + 19, y + 30, 5, 8);
+        } else {
+          dCtx.fillRect(x + 10, y + 30, 5, 8);
+          dCtx.fillRect(x + 19, y + 30, 5, 14);
+        }
+      }
+
+      function drawDinoFrame(now) {
+        if (!isDinoOpen) return;
+        dinoRaf = requestAnimationFrame(drawDinoFrame);
+
+        const dt = Math.min(0.05, Math.max(0.001, (now - dinoLastTime) * 0.001));
+        dinoLastTime = now;
+
+        const ink = isDarkMode ? "#e4e4e7" : "#27272a";
+        const muted = isDarkMode ? "rgba(228,228,231,0.22)" : "rgba(39,39,42,0.18)";
+        const bg = isDarkMode ? "#09090c" : "#f7f7f5";
+
+        if (dinoState === "running") {
+          dinoSpeed = Math.min(680, dinoSpeed + 12 * dt);
+          dinoScore += dt * (dinoSpeed * 0.042);
+          dinoGroundOffset = (dinoGroundOffset + dinoSpeed * dt) % 48;
+
+          dino.h = (dino.ducking && dino.onGround) ? 28 : 44;
+          dino.w = (dino.ducking && dino.onGround) ? 48 : 34;
+
+          dino.vy += GRAVITY * dt;
+          dino.y += dino.vy * dt;
+          const floorY = GROUND_Y - dino.h;
+          if (dino.y >= floorY) {
+            dino.y = floorY;
+            dino.vy = 0;
+            dino.onGround = true;
+          }
+
+          dino.legTimer += dt * (dinoSpeed / 300);
+          if (dino.legTimer >= 0.09) {
+            dino.legTimer = 0;
+            dino.legFrame = 1 - dino.legFrame;
+          }
+
+          dinoSpawnTimer -= dt;
+          if (dinoSpawnTimer <= 0) {
+            spawnDinoObstacle();
+            const minGap = Math.max(0.58, 1.25 - (dinoSpeed - 330) * 0.0015);
+            dinoSpawnTimer = minGap + Math.random() * 0.75;
+          }
+
+          // Move clouds
+          for (let i = 0; i < dinoClouds.length; i++) {
+            dinoClouds[i].x -= dinoSpeed * 0.14 * dt;
+            if (dinoClouds[i].x < -60) {
+              dinoClouds[i].x = DW + 40 + Math.random() * 80;
+              dinoClouds[i].y = 24 + Math.random() * 44;
+            }
+          }
+
+          // Move obstacles & check forgiving AABB hitbox
+          const hx = dino.x + 6;
+          const hy = dino.y + 5;
+          const hw = dino.w - 12;
+          const hh = dino.h - 9;
+
+          for (let i = dinoObstacles.length - 1; i >= 0; i--) {
+            const o = dinoObstacles[i];
+            o.x -= (o.type === "bird" ? dinoSpeed * 1.12 : dinoSpeed) * dt;
+            if (o.type === "bird") o.flap += dt * 7;
+            if (o.x + o.w < -20) {
+              dinoObstacles.splice(i, 1);
+              continue;
+            }
+            if (hx < o.x + o.w - 4 && hx + hw > o.x + 4 && hy < o.y + o.h - 4 && hy + hh > o.y + 4) {
+              dinoState = "over";
+              if (dinoScore > dinoHi) {
+                dinoHi = Math.floor(dinoScore);
+                dinoHiEl.textContent = String(dinoHi).padStart(5, "0");
+                try { localStorage.setItem("portfolio-dino-hi", String(dinoHi)); } catch {}
+              }
+              dinoStatusEl.textContent = "GAME OVER · TAP OR SPACE";
+              break;
+            }
+          }
+
+          dinoScoreEl.textContent = String(Math.floor(dinoScore)).padStart(5, "0");
+        }
+
+        // Render
+        dCtx.fillStyle = bg;
+        dCtx.fillRect(0, 0, DW, DH);
+
+        // Clouds
+        dCtx.fillStyle = muted;
+        for (let i = 0; i < dinoClouds.length; i++) {
+          const cl = dinoClouds[i];
+          const cx = Math.round(cl.x), cy = Math.round(cl.y);
+          dCtx.fillRect(cx, cy + 6, 36, 6);
+          dCtx.fillRect(cx + 8, cy, 18, 8);
+        }
+
+        // Horizon ground & scrolling pebbles
+        dCtx.fillStyle = muted;
+        dCtx.fillRect(0, GROUND_Y, DW, 1.5);
+        for (let gx = -dinoGroundOffset; gx < DW; gx += 48) {
+          dCtx.fillRect(Math.round(gx + 10), GROUND_Y + 5, 6, 1.5);
+          dCtx.fillRect(Math.round(gx + 28), GROUND_Y + 9, 3, 1.5);
+          dCtx.fillRect(Math.round(gx + 40), GROUND_Y + 4, 2, 1.5);
+        }
+
+        // Obstacles
+        dCtx.fillStyle = ink;
+        for (let i = 0; i < dinoObstacles.length; i++) {
+          const o = dinoObstacles[i];
+          const ox = Math.round(o.x), oy = Math.round(o.y);
+          if (o.type === "cactus") {
+            if (o.kind === 2) {
+              // Double cactus
+              dCtx.fillRect(ox + 5, oy + 4, 6, o.h - 4);
+              dCtx.fillRect(ox, oy + 12, 5, 4);
+              dCtx.fillRect(ox, oy + 8, 3, 8);
+              dCtx.fillRect(ox + 21, oy, 7, o.h);
+              dCtx.fillRect(ox + 16, oy + 10, 5, 4);
+              dCtx.fillRect(ox + 28, oy + 8, 5, 4);
+              dCtx.fillRect(ox + 31, oy + 4, 3, 8);
+            } else {
+              // Single cactus
+              const cx = ox + Math.floor(o.w * 0.5) - 3;
+              dCtx.fillRect(cx, oy, 7, o.h);
+              dCtx.fillRect(cx - 5, oy + 10, 5, 4);
+              dCtx.fillRect(cx - 5, oy + 5, 3, 9);
+              dCtx.fillRect(cx + 7, oy + 14, 5, 4);
+              dCtx.fillRect(cx + 9, oy + 8, 3, 10);
+            }
+          } else {
+            // Pterodactyl
+            dCtx.fillRect(ox + 6, oy + 8, 22, 7);
+            dCtx.fillRect(ox, oy + 7, 8, 4);
+            if (Math.floor(o.flap) % 2 === 0) {
+              dCtx.fillRect(ox + 12, oy, 10, 8);
+            } else {
+              dCtx.fillRect(ox + 12, oy + 14, 10, 8);
+            }
+          }
+        }
+
+        // Dino
+        drawPixelDino(ink, bg);
+
+        // Center overlay text on idle / game over
+        if (dinoState === "idle" || dinoState === "over") {
+          dCtx.fillStyle = ink;
+          dCtx.font = "600 13px 'JetBrains Mono', monospace";
+          dCtx.textAlign = "center";
+          dCtx.fillText(dinoState === "over" ? "G A M E   O V E R" : "P R E S S   S P A C E   T O   P L A Y", DW * 0.5, 84);
+        }
+      }
+
+      function openDino() {
+        if (isDinoOpen) return;
+        if (currentLightboxIndex >= 0) closeLightbox();
+        if (isAboutOpen) closeAbout();
+        isDinoOpen = true;
+        setScrollMode();
+        pauseLoop();
+        resetDinoGame(false);
+        dinoModal.classList.add("is-open");
+        dinoModal.setAttribute("aria-hidden", "false");
+        dinoLastTime = performance.now();
+        dinoRaf = requestAnimationFrame(drawDinoFrame);
+      }
+
+      function closeDino() {
+        if (!isDinoOpen) return;
+        isDinoOpen = false;
+        if (dinoRaf) {
+          cancelAnimationFrame(dinoRaf);
+          dinoRaf = 0;
+        }
+        dinoModal.classList.remove("is-open");
+        dinoModal.setAttribute("aria-hidden", "true");
+        setScrollMode();
+        resumeLoop();
+      }
+
+      dinoToggle.addEventListener("click", openDino);
+      dinoClose.addEventListener("click", closeDino);
+      dinoModal.addEventListener("click", (e) => { if (e.target === dinoModal) closeDino(); });
+      dinoCanvas.addEventListener("pointerdown", (e) => { e.preventDefault(); dinoJump(); });
+      dinoBtnJump.addEventListener("pointerdown", (e) => { e.preventDefault(); dinoJump(); });
+      dinoBtnDuck.addEventListener("pointerdown", (e) => { e.preventDefault(); setDinoDuck(true); });
+      dinoBtnDuck.addEventListener("pointerup", () => setDinoDuck(false));
+      dinoBtnDuck.addEventListener("pointercancel", () => setDinoDuck(false));
+      dinoBtnDuck.addEventListener("pointerleave", () => setDinoDuck(false));
+
+      window.addEventListener("keyup", (e) => {
+        if (isDinoOpen && (e.key === "ArrowDown" || e.key === "s" || e.key === "S")) {
+          setDinoDuck(false);
+        }
+      });
 
       aboutToggle.addEventListener("click", openAbout);
       aboutClose.addEventListener("click", closeAbout);
@@ -1704,6 +2277,17 @@
       lightboxNext.addEventListener("click", () => currentLightboxIndex >= 0 && openLightbox((currentLightboxIndex + 1) % TOTAL_CARDS));
 
       window.addEventListener("keydown", (e) => {
+        if (isDinoOpen) {
+          if (e.key === "Escape") closeDino();
+          else if (e.key === " " || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+            e.preventDefault();
+            dinoJump();
+          } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+            e.preventDefault();
+            setDinoDuck(true);
+          }
+          return;
+        }
         if (isAboutOpen) {
           if (e.key === "Escape") closeAbout();
           return;
